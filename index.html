@@ -1,0 +1,2472 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KDPペーパーバック入稿ナビ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: 1カラムの作業台。上に「台割メモ」風の寸法バー（常に表示）、下に4つの工程タブ */
+:root{
+  --paper:#F2F3F0; --sheet:#FFFFFF; --ink:#1B2130; --muted:#5A6271; --line:#D8DBDF;
+  --ai:#2B4F86; --ai-soft:#E3E9F3; --ok:#2D7A4E; --ok-soft:#E2F1E8; --warn:#9A6410; --warn-soft:#F7EDDB;
+  --ng:#C0342A; --ng-soft:#F8E3E0;
+  --f-display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12151B; --sheet:#1A1F28; --ink:#E5E8EC; --muted:#9BA4B3; --line:#2D3441;
+  --ai:#8EAFE6; --ai-soft:#21304A; --ok:#5DC08A; --ok-soft:#18301F; --warn:#E3AA4E; --warn-soft:#33270F;
+  --ng:#F07B6F; --ng-soft:#3A1B18; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --paper:#12151B; --sheet:#1A1F28; --ink:#E5E8EC; --muted:#9BA4B3; --line:#2D3441;
+  --ai:#8EAFE6; --ai-soft:#21304A; --ok:#5DC08A; --ok-soft:#18301F; --warn:#E3AA4E; --warn-soft:#33270F;
+  --ng:#F07B6F; --ng-soft:#3A1B18; color-scheme:dark;}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.8 var(--f-body)}
+[hidden]{display:none!important}
+img{max-width:100%}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{padding-block:28px 8px}
+header.top h1{font:800 clamp(26px,4.4vw,38px)/1.25 var(--f-display);margin:0;text-wrap:balance;letter-spacing:.02em}
+header.top p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--ai);font-weight:700}
+
+/* 寸法バー */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.specbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding-block:10px}
+.specs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.spec{background:var(--sheet);padding:6px 10px;min-width:0}
+.spec .k{font-size:11px;color:var(--muted);letter-spacing:.06em}
+.spec .v{font:500 15px/1.35 var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spec .s{font-size:11px;color:var(--muted);font-family:var(--f-num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto}
+.tab{flex:1 0 auto;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:500 14px var(--f-body);padding:8px 14px;border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tab b{font:500 12px var(--f-num);color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--ai);border-color:var(--ai);color:var(--sheet)}
+.tab[aria-selected="true"] b{color:var(--sheet)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.drop:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+
+main{padding-block:22px 60px}
+section.step{display:grid;gap:18px}
+h2{font:800 24px/1.4 var(--f-display);margin:0;text-wrap:balance}
+h3{font:700 17px/1.5 var(--f-body);margin:0 0 8px}
+.lead{margin:0;color:var(--muted);max-width:65ch}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+label.f{display:grid;gap:4px;font-weight:500}
+label.f small,.hint{font-weight:400;color:var(--muted);font-size:13px;line-height:1.6}
+select,input[type=number],input[type=text],textarea{font:15px var(--f-body);color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
+textarea{min-height:120px;resize:vertical;line-height:1.7}
+input[type=color]{width:46px;height:38px;border:1px solid var(--line);border-radius:6px;background:var(--sheet);padding:2px}
+.papers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.papers label{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;line-height:1.5}
+.papers label:has(input:checked){border-color:var(--ai);background:var(--ai-soft)}
+.papers small{display:block;color:var(--muted);font-size:12px}
+.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.check input{margin-top:6px;width:18px;height:18px;flex:none}
+
+table.vals{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.vals th,table.vals td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.vals th{font-weight:500;color:var(--muted);font-size:13px}
+table.vals td.n{font-family:var(--f-num);white-space:nowrap}
+table.vals td.rec{font-family:var(--f-num);font-weight:500;color:var(--ai);white-space:nowrap}
+.tbl{overflow-x:auto}
+ol.how{margin:0;padding-left:1.4em;display:grid;gap:6px}
+ol.how li::marker{font-family:var(--f-num);color:var(--ai)}
+.os{display:flex;gap:6px;margin-bottom:10px}
+.os button{border:1px solid var(--line);background:var(--sheet);color:var(--ink);padding:4px 12px;border-radius:99px;cursor:pointer;font:13px var(--f-body)}
+.os button[aria-pressed="true"]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+kbd{font:12px var(--f-body);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--paper)}
+
+.drop{border:2px dashed var(--line);border-radius:8px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--paper);transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--ai);background:var(--ai-soft)}
+.drop strong{display:block;font-size:16px}
+.drop span{color:var(--muted);font-size:13px}
+.progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;width:0;background:var(--ai);transition:width .1s}
+
+.results{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border-radius:6px;border:1px solid var(--line);background:var(--sheet)}
+.pill{font:700 12px/1 var(--f-body);padding:6px 8px;border-radius:4px;white-space:nowrap;margin-top:2px}
+.res.ok .pill{background:var(--ok-soft);color:var(--ok)}
+.res.warn .pill{background:var(--warn-soft);color:var(--warn)}
+.res.ng{border-color:var(--ng)}
+.res.ng .pill{background:var(--ng-soft);color:var(--ng)}
+.res.info .pill{background:var(--ai-soft);color:var(--ai)}
+.res p{margin:0}
+.res .fix{color:var(--muted);font-size:13px;margin-top:2px}
+.verdict{font:800 20px/1.4 var(--f-display);margin:0 0 10px}
+
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1px solid var(--ai);background:var(--ai);color:var(--sheet);font:700 14px var(--f-body);padding:10px 18px;border-radius:6px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ai)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:13px;color:var(--muted);margin:0}
+
+.coverfig{overflow-x:auto}
+.coverfig svg{display:block;width:100%;max-width:760px;height:auto}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dim{border-left:3px solid var(--ai);padding:2px 0 2px 12px;min-width:0}
+.dim .k{font-size:12px;color:var(--muted)}
+.dim .v{font:500 18px/1.4 var(--f-num);font-variant-numeric:tabular-nums}
+.dim .s{font:12px var(--f-num);color:var(--muted)}
+.maker{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+.maker .form{display:grid;gap:12px}
+.pagebox{border:1px solid var(--line);border-left:3px solid var(--ai);border-radius:6px;padding:10px 12px;display:grid;gap:6px}
+.modes{border:0;padding:0;margin:0;gap:6px}
+.modes legend{font-weight:500;padding:0;margin-bottom:4px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.preview{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px;position:sticky;top:150px}
+.preview canvas{width:100%;height:auto;display:block;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:0;border-top:2px dashed;vertical-align:middle;margin-right:4px}
+
+.cl{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.cl li label{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--sheet);cursor:pointer}
+.cl li label:has(input:checked){background:var(--ok-soft);border-color:var(--ok)}
+.cl input{margin-top:6px;width:18px;height:18px;flex:none}
+.cl small{display:block;color:var(--muted);font-size:13px}
+.next{display:flex;justify-content:flex-end}
+footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-block:16px 30px}
+footer a{color:var(--ai)}
+a{color:var(--ai)}
+
+/* 読みやすさ：日本語は文節で折り返し、1文字だけの行や行頭の句読点を避ける */
+h1,h2,h3,.lead,.note,.hint,label,.drop strong,.drop span,.res p,.how li,.cl span,.verdict{word-break:auto-phrase;line-break:strict;text-wrap:pretty}
+kbd{white-space:nowrap}
+.note,.hint,label.f small{font-size:14px;line-height:1.75}
+.check{line-height:1.6}
+.check small,.cl small,.papers small{display:block;margin-top:3px;line-height:1.65}
+.res p{line-height:1.7}
+.res .fix{font-size:14px;line-height:1.75;margin-top:4px}
+.prose{display:grid;gap:10px}
+.prose p{margin:0}
+ul.bul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ul.bul li{padding-left:1.1em;text-indent:-1.1em}
+ul.bul li::before{content:"・"}
+.how{gap:10px}
+
+@media (max-width:760px){
+  body{font-size:16px;line-height:1.85;letter-spacing:.02em}
+  .panel{padding:18px 16px}
+  h2{font-size:22px}
+  .lead{font-size:15px;line-height:1.85}
+  .note,.hint,label.f small,.res .fix{font-size:14.5px;line-height:1.8}
+  .how{gap:14px}
+  .res{padding:14px}
+  .cl li label{padding:12px 14px}
+  .specbar{position:static}
+  .specs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .specs .spec:first-child{grid-column:span 2}
+  .spec .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spec .v,.spec .s{white-space:normal}
+  .grid2,.maker,.papers,.dims{grid-template-columns:minmax(0,1fr)}
+  .preview{position:static}
+  .tab{flex:0 0 auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top wrap">
+  <div class="eyebrow">KINDLE DIRECT PUBLISHING ／ PAPERBACK</div>
+  <h1>KDPペーパーバック入稿ナビ</h1>
+  <p>紙の本の「サイズ決め → 本文PDFのチェック → 表紙づくり → 入稿前チェック」を順番に案内します。ファイルはこのパソコンの中だけで処理され、どこにも送信されません。</p>
+</header>
+
+<div class="specbar">
+  <div class="wrap">
+    <div class="specs" aria-live="polite">
+      <div class="spec"><div class="k">判型（仕上がりサイズ）</div><div class="v" id="sbTrim">—</div><div class="s" id="sbTrimMm">—</div></div>
+      <div class="spec"><div class="k">本文ページ数</div><div class="v" id="sbPages">—</div><div class="s" id="sbPaper">—</div></div>
+      <div class="spec"><div class="k">ノド（内側余白）の最低値</div><div class="v" id="sbGutter">—</div><div class="s" id="sbGutterMm">—</div></div>
+      <div class="spec"><div class="k">背表紙の幅</div><div class="v" id="sbSpine">—</div><div class="s" id="sbSpineMm">—</div></div>
+      <div class="spec"><div class="k">表紙ファイル全体</div><div class="v" id="sbCover">—</div><div class="s" id="sbCoverPx">—</div></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="工程">
+      <button class="tab" role="tab" data-step="1" aria-selected="true"><b>1</b>本のサイズを決める</button>
+      <button class="tab" role="tab" data-step="2" aria-selected="false"><b>2</b>本文PDFをチェック</button>
+      <button class="tab" role="tab" data-step="3" aria-selected="false"><b>3</b>表紙を用意する</button>
+      <button class="tab" role="tab" data-step="4" aria-selected="false"><b>4</b>入稿前の最終確認</button>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- ================= STEP 1 ================= -->
+<section class="step" id="step1">
+  <div>
+    <h2>本のサイズと用紙を決める</h2>
+    <p class="lead">迷ったら初期値（6×9インチ・白色用紙/白黒）のままで大丈夫です。ここで決めた値が、本文の余白・背表紙の幅・表紙のサイズの計算に使われます。</p>
+  </div>
+
+  <div class="panel grid2">
+    <div style="display:grid;gap:16px">
+      <label class="f">判型（本の仕上がりサイズ）
+        <select id="trim"></select>
+        <small id="trimNote"></small>
+      </label>
+      <label class="f">本文のページ数（目安でOK）
+        <input type="number" id="pages" min="1" max="1000" step="1" inputmode="numeric">
+        <small>手順2で本文PDFを読み込むと、正確なページ数が自動で入ります。</small>
+      </label>
+      <div style="display:grid;gap:6px">
+        <div style="font-weight:500">文字の向きと綴じ方</div>
+        <div class="papers" id="dirs">
+          <label><input type="radio" name="dir" value="ltr"><span>横書き（左綴じ）<small>左から右へページをめくる。実用書に多い</small></span></label>
+          <label><input type="radio" name="dir" value="rtl"><span>縦書き（右綴じ）<small>右から左へページをめくる。小説・エッセイに多い</small></span></label>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="bleed">
+        <span>本文に、ページの端まで届く写真や色ベタがある<small class="hint">普通の文章だけの本ならチェック不要です（「塗り足しなし」になります）。</small></span>
+      </label>
+    </div>
+    <div style="display:grid;gap:6px">
+      <div style="font-weight:500">用紙と印刷</div>
+      <div class="papers" id="papers"></div>
+      <p class="note">文字中心の本は「白色・白黒」か「クリーム・白黒」。クリームは小説によく使われ、少し厚くなります。</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Wordで原稿を作るときの設定値</h3>
+    <p class="note" style="margin-bottom:10px">この数値をWordの「サイズ」と「余白」に入力してから原稿を書く（または流し込む）と、KDPの余白エラーが出ません。「おすすめ」は読みやすさに少し余裕を持たせた値です。</p>
+    <div class="tbl">
+      <table class="vals">
+        <thead><tr><th>項目</th><th>KDPの最低値</th><th>おすすめ（Wordに入力）</th><th>メモ</th></tr></thead>
+        <tbody id="wordTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Wordでの入力手順</h3>
+    <div id="tateNote" hidden style="background:var(--ai-soft);border-radius:6px;padding:12px 14px;margin-bottom:12px">
+      <b>縦書き（右綴じ）の場合</b>
+      <ol class="how" style="margin-top:6px">
+        <li><kbd>レイアウト</kbd> → <kbd>文字列の方向</kbd> → <b>縦書き</b> にする</li>
+        <li>縦書きにすると、Wordが用紙を自動で <b>横向き</b> にすることがあります。<kbd>レイアウト</kbd> → <kbd>印刷の向き</kbd> を必ず <b>縦</b> に戻し、用紙の幅・高さが上の表どおりか確認してください</li>
+        <li>余白は「見開きページ」を使わず、印刷の形式は <b>標準</b> のまま。<b>左右とも</b>上の表の「左右」の値にします（右綴じでもノドの幅が確実に確保されます）</li>
+        <li>数字は「縦中横」（2桁まで）や漢数字にすると読みやすくなります</li>
+      </ol>
+      <p class="note" style="margin-top:6px">下の手順のうち「見開きページ」の部分は読み飛ばしてください。それ以外（用紙サイズ・奇数ページから開始・PDFの書き出し）は同じです。</p>
+      <p class="note" style="margin-top:8px">Googleドキュメントは縦書きにできません。横書きの原稿をこのページの一番下の変換機能に入れて、<b>縦書きのPDFを直接作って</b>ください。</p>
+    </div>
+    <div class="os" role="group" aria-label="パソコンの種類">
+      <button type="button" data-os="win" aria-pressed="true">Windows</button>
+      <button type="button" data-os="mac" aria-pressed="false">Mac</button>
+      <button type="button" data-os="gdoc" aria-pressed="false">Googleドキュメント</button>
+    </div>
+    <div id="howGdoc" hidden>
+      <p class="note" id="gdocTrimNote" style="margin-bottom:8px"></p>
+      <ol class="how">
+        <li><kbd>ファイル</kbd> → <kbd>ページ設定</kbd> → 「ページ分け」を選び、用紙サイズを一覧から選ぶ（KDPの判型と同じなのは <b>A5</b>・<b>A4</b>・<b>レター</b>）</li>
+        <li>余白（cm）は、上 <b class="gd-top"></b>・下 <b class="gd-bottom"></b>・左右とも <b class="gd-side"></b>（見開き余白が無いため、左右とも「内側」の値にします）→ OK</li>
+        <li>章の前で <kbd>挿入</kbd> → <kbd>区切り</kbd> → <kbd>改ページ</kbd>。章を右ページから始めたい場合は、偶数ページで終わった章のあとに白紙ページを1枚足します</li>
+        <li>書き終わったら <kbd>ファイル</kbd> → <kbd>ダウンロード</kbd> → <b>PDFドキュメント</b> で保存（フォントは自動で埋め込まれます）</li>
+      </ol>
+      <p class="note" style="margin-top:8px"><b>縦書きの本</b>はGoogleドキュメントでは作れません。横書きのまま書き、下の「縦書きに変換」で <b>縦書きのPDFを直接作る</b> を使ってください。</p>
+    </div>
+    <ol class="how" id="howWin">
+      <li><kbd>レイアウト</kbd> タブ → <kbd>サイズ</kbd> → <kbd>その他の用紙サイズ</kbd> で、上の表の「用紙の幅・高さ」を入力</li>
+      <li><kbd>余白</kbd> → <kbd>ユーザー設定の余白</kbd> → 「印刷の形式」を <b>見開きページ</b> にする（「左・右」が「内側・外側」に変わります）</li>
+      <li>上・下・内側・外側に「おすすめ」の値を入力。「とじしろ」は <b>0</b> のまま → 設定対象「文書全体」→ OK</li>
+      <li>各章の前で <kbd>レイアウト</kbd> → <kbd>区切り</kbd> → <b>奇数ページから開始</b> を入れると、章が必ず右ページから始まります（紙の本の決まりごと）</li>
+      <li>書き終わったら <kbd>ファイル</kbd> → <kbd>エクスポート</kbd> → <kbd>PDF/XPSの作成</kbd> → <kbd>オプション</kbd> で <b>PDF/A準拠</b> にチェック → 発行（フォントが埋め込まれます）</li>
+    </ol>
+    <ol class="how" id="howMac" hidden>
+      <li><kbd>ファイル</kbd> → <kbd>ページ設定</kbd> → 用紙サイズ <kbd>カスタムサイズを管理</kbd> で「＋」を押し、上の表の「用紙の幅・高さ」、余白はすべて0で作成して選ぶ</li>
+      <li><kbd>レイアウト</kbd> タブ → <kbd>余白</kbd> → <kbd>ユーザー設定の余白</kbd> で <b>見開きページ</b> にチェック</li>
+      <li>上・下・内側・外側に「おすすめ」の値を入力。「とじしろ」は <b>0</b> のまま → OK</li>
+      <li>各章の前で <kbd>レイアウト</kbd> → <kbd>区切り</kbd> → <b>セクション区切り（奇数ページから開始）</b> を入れると、章が必ず右ページから始まります</li>
+      <li>書き終わったら <kbd>ファイル</kbd> → <kbd>名前を付けて保存</kbd> → ファイル形式「PDF」→ <b>印刷に最適</b> を選んで書き出し</li>
+    </ol>
+  </div>
+
+  <div class="panel" id="convPanel">
+    <h3>横書きの原稿を、縦書きに変換する</h3>
+    <div class="prose note" style="margin-bottom:14px">
+      <p>横書きで書いた原稿を選ぶか貼り付けると、上の判型・余白で縦書きに組み直します。仕上げ方は2つから選べます。</p>
+      <ul class="bul">
+        <li><b>Wordで仕上げる</b>：縦書きのWordファイルを作ります。Wordで開いて直してから、PDFにします。</li>
+        <li><b>PDFを直接作る</b>：KDPにそのまま出せる、縦書きの本文PDFを作ります。<b>Googleドキュメントの方、Wordがない方はこちら</b>。</li>
+      </ul>
+      <p>Googleドキュメントの原稿は、<kbd>ファイル</kbd> → <kbd>ダウンロード</kbd> → <b>Microsoft Word（.docx）</b> で保存してから選んでください。</p>
+    </div>
+    <div class="drop" id="dropConv" tabindex="0" role="button" aria-label="横書きの原稿を選ぶ">
+      <strong>横書きの原稿をここにドラッグ、またはクリックして選ぶ</strong>
+      <span>.docx / .txt / .md（古い .doc は、Wordで .docx に保存し直してから）</span>
+      <input type="file" id="fileConv" accept=".docx,.txt,.md,.markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown" hidden>
+    </div>
+    <label class="f" style="margin-top:12px">または、原稿をここに貼り付ける
+      <textarea id="cvPaste" rows="8" placeholder="WordやGoogleドキュメント、メモ帳の文章をコピーして、ここに貼り付けてください。"></textarea>
+      <small>WordやGoogleドキュメントからコピーすると、見出し・太字も引き継ぎます（行頭の「#」が章、「##」が節の印、「**」で囲んだ所が太字です）。「第1章」「はじめに」「あとがき」などだけの行も、章として扱います。</small>
+    </label>
+    <p class="note" id="convFile" style="margin-top:8px">ファイルが選ばれていません。</p>
+    <div class="grid2" style="margin-top:12px">
+      <label class="f">数字の表記
+        <select id="cvNum">
+          <option value="arabic">アラビア数字（2桁は縦中横、ほかは全角で縦に）</option>
+          <option value="kanji-digit">漢数字・一字ずつ（二〇二六年）</option>
+          <option value="kanji">漢数字・十百千を使う（十二月・百ページ）</option>
+        </select>
+      </label>
+      <div style="display:grid;gap:8px">
+        <label class="check"><input type="checkbox" id="cvFull" checked><span>英字・記号を全角にして、立てて並べる<small class="hint">オフにすると、英単語は横に寝かせた形になります。リンク（URL）は変換しません。</small></span></label>
+        <label class="check"><input type="checkbox" id="cvMarks" checked><span>記号を縦書き用に直す<small class="hint">“ ” → 〝 〟、... → …、!! や !? は縦中横</small></span></label>
+        <label class="check"><input type="checkbox" id="cvOdd" checked><span>章（見出し1）を奇数ページから始める<small class="hint">紙の本の決まりごと。必要な所に白紙ページが入ります。オフにしても、章は必ず新しいページから始めます。見出しスタイルがなくても「第1章」「はじめに」「あとがき」などだけの行は章として扱います。</small></span></label>
+        <label class="check"><input type="checkbox" id="cvH2Break" checked><span>見出し2・3（節）の前でも改ページする<small class="hint">節ごとに新しいページから始まります。オフにすると、1行あけて続けて組みます。</small></span></label>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <label class="f">本文の文字の大きさ
+        <select id="cvSize">
+          <option value="9">9 pt（小さめ・ページ数を抑えたい）</option>
+          <option value="10" selected>10 pt（標準・文庫や単行本と同じくらい）</option>
+          <option value="10.5">10.5 pt</option>
+          <option value="11">11 pt（大きめ・読みやすさ重視）</option>
+          <option value="12">12 pt（シニア向け）</option>
+          <option value="14">14 pt（特大・大活字本）</option>
+        </select>
+        <small>PDFにもWordにも効きます。見出しは本文に合わせて大きくなります。文字を大きくするほどページ数が増えます。</small>
+      </label>
+      <label class="f">改行の扱い
+        <select id="cvBreaks">
+          <option value="keep">原稿のとおり（改行も空行もそのまま）</option>
+          <option value="squeeze" selected>空行を詰める（段落の間の空行を消す）</option>
+          <option value="join">文の途中の改行をつなぐ（PDFなどからコピーした原稿向き）</option>
+          <option value="para">空行までを1つの段落にまとめる（一文ごとに改行した原稿向き）</option>
+        </select>
+        <small>Kindle用の原稿によくある「段落ごとの空行」は、紙の本では間延びして見えます。2行以上続く空行は、場面の区切りとして1行だけ残します。見出し・画像・「」で始まる会話の行は、ほかの行とつなげません。</small>
+      </label>
+      <label class="f">行間
+        <select id="cvLead">
+          <option value="1.75">標準（行のすき間＝文字の0.75個分）</option>
+          <option value="2">ゆったり（すき間＝文字1個分）</option>
+          <option value="2.3">たっぷり（すき間＝文字1.3個分）</option>
+          <option value="2.6">もっとたっぷり（すき間＝文字1.6個分）</option>
+          <option value="3" selected>とても広い（すき間＝文字2個分・いちばん読みやすい）</option>
+        </select>
+        <small>PDFにもWordにも効きます。行間を広げるほどページ数が増えます。</small>
+      </label>
+      <div style="display:grid;gap:8px">
+        <label class="f">書体（PDFを直接作るとき）
+          <select id="cvFont"><option value="mincho">明朝体（小説・エッセイ向き）</option><option value="gothic">ゴシック体（実用書向き）</option></select>
+        </label>
+        <label class="check"><input type="checkbox" id="cvIndent"><span>段落の始めを1字下げる<small class="hint">オフ（初期設定）だと、すべての行の始まりが同じ高さにそろいます。オンにすると段落の1行目だけ1字下がります（「 や（ で始まる段落はそのまま）</small></span></label>
+      </div>
+    </div>
+    <div class="btns" style="margin-top:14px">
+      <button class="btn ghost" id="btnConv" disabled>縦書きのWordファイルを作る</button>
+      <button class="btn" id="btnPdf" disabled>縦書きのPDFを直接作る</button>
+      <span class="note" id="convStatus"></span>
+    </div>
+    <div class="progress" id="convProg" hidden><i></i></div>
+    <ul class="results" id="convResults" style="margin-top:12px"></ul>
+  </div>
+
+  <div class="next"><button class="btn" data-go="2">次へ：本文PDFをチェック →</button></div>
+</section>
+
+<!-- ================= STEP 2 ================= -->
+<section class="step" id="step2" hidden>
+  <div>
+    <h2>本文PDFをチェックする</h2>
+    <p class="lead">Wordなどで書き出した本文PDFを入れてください。ページのサイズ、ページ数、余白（文字がはみ出していないか）、フォントの埋め込みを自動で調べます。</p>
+  </div>
+  <div class="panel">
+    <div class="drop" id="dropInterior" tabindex="0" role="button" aria-label="本文PDFを選ぶ">
+      <strong>本文PDFをここにドラッグ、またはクリックして選ぶ</strong>
+      <span>.pdf のみ ／ 数百ページでも1分ほどで終わります</span>
+      <input type="file" id="fileInterior" accept="application/pdf,.pdf" hidden>
+    </div>
+    <div class="progress" id="intProg" hidden><i></i></div>
+    <p class="note" id="intStatus" style="margin-top:8px"></p>
+  </div>
+  <div class="panel" id="intResultPanel" hidden>
+    <p class="verdict" id="intVerdict"></p>
+    <ul class="results" id="intResults"></ul>
+  </div>
+  <div class="next"><button class="btn" data-go="3">次へ：表紙を用意する →</button></div>
+</section>
+
+<!-- ================= STEP 3 ================= -->
+<section class="step" id="step3" hidden>
+  <div>
+    <h2>表紙を用意する</h2>
+    <p class="lead">紙の本の表紙は、<b>裏表紙・背表紙・表表紙を横につなげた1枚のPDF</b>です。背表紙の幅は本文のページ数で決まるので、本文が完成してから作りましょう。</p>
+  </div>
+
+  <div class="panel">
+    <h3>あなたの本の表紙サイズ</h3>
+    <div class="coverfig" id="coverFig"></div>
+    <div class="dims" style="margin-top:14px">
+      <div class="dim"><div class="k">表紙ファイル全体（塗り足し込み）</div><div class="v" id="dFull">—</div><div class="s" id="dFullMm">—</div></div>
+      <div class="dim"><div class="k">画像で作る場合のピクセル数（300dpi）</div><div class="v" id="dPx">—</div><div class="s">Canvaの「カスタムサイズ」にこの数値を入力</div></div>
+      <div class="dim"><div class="k">背表紙の文字</div><div class="v" id="dSpineText">—</div><div class="s" id="dSpineTextS">—</div></div>
+    </div>
+    <div class="btns" style="margin-top:16px">
+      <button class="btn ghost" id="btnGuide">表紙ガイド画像（PNG）をダウンロード</button>
+      <span class="note">Canvaなどで下絵として敷くと、文字を置いてよい範囲が分かります。</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>A. 自分で作った表紙をチェックする</h3>
+    <p class="note" style="margin-bottom:10px">Canvaなどで作った表紙（PDF / PNG / JPG）を入れてください。サイズが合っていれば、画像はKDPに出せるPDFに変換できます。</p>
+    <div class="drop" id="dropCover" tabindex="0" role="button" aria-label="表紙ファイルを選ぶ">
+      <strong>表紙ファイルをここにドラッグ、またはクリックして選ぶ</strong>
+      <span>.pdf / .png / .jpg</span>
+      <input type="file" id="fileCover" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" hidden>
+    </div>
+    <div id="coverResultWrap" hidden style="margin-top:14px">
+      <p class="verdict" id="covVerdict"></p>
+      <ul class="results" id="covResults"></ul>
+      <div class="btns" style="margin-top:12px" id="covActions"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>B. 表紙をここで作る</h3>
+    <p class="note" style="margin-bottom:14px">ページ数・判型・用紙に合わせて、背表紙の幅と全体のサイズを自動で決めます。Kindle版の表紙画像があればそれを使い、なければ書名と著者名から表表紙も作ります。</p>
+    <div class="maker">
+      <div class="form">
+        <div class="pagebox">
+          <label class="f">本文のページ数
+            <span class="row" style="gap:8px"><input type="number" id="mkPages" min="1" max="2000" step="1" style="width:110px"><span>ページ</span></span>
+          </label>
+          <p class="note" id="mkSpec">—</p>
+          <small class="hint">手順2で本文PDFをチェックするか、縦書きPDFを作ると自動で入ります。ページ数が変わると背表紙の幅も変わるので、本文が完成してから作ってください。</small>
+        </div>
+        <fieldset class="f modes">
+          <legend>表表紙の作り方</legend>
+          <label class="check"><input type="radio" name="mkMode" value="design" checked><span>文字で作る（画像がなくてもOK）</span></label>
+          <label class="check"><input type="radio" name="mkMode" value="image"><span>Kindle版の表紙画像を使う</span></label>
+        </fieldset>
+        <label class="f" id="mkImgBox" hidden>表表紙の画像（Kindle版の表紙）
+          <input type="file" id="mkFront" accept="image/png,image/jpeg,.png,.jpg,.jpeg">
+          <small id="mkFrontNote">未選択の間は見本の表紙で表示しています。</small>
+        </label>
+        <label class="f" id="mkBackBox" hidden>裏表紙
+          <select id="mkBackMode">
+            <option value="new">作り直す（下の紹介文を入れる）</option>
+            <option value="orig">元の表紙の裏表紙をそのまま使う</option>
+          </select>
+          <small>横書きの表紙から作り直したときだけ選べます。背表紙は新しいページ数の幅で作り直します。</small>
+        </label>
+        <label class="f">書名<input type="text" id="mkTitle" value="はじめての紙の本づくり"></label>
+        <div id="mkDesignBox" class="form">
+          <label class="f">サブタイトル（なくてもOK）<input type="text" id="mkSub" value="判型選びから入稿まで、迷わない手順書"></label>
+          <label class="f">デザイン
+            <select id="mkTpl">
+              <option value="simple">シンプル（中央に書名）</option>
+              <option value="frame">枠つき（落ち着いた雰囲気）</option>
+              <option value="band">帯（書名を色の帯にのせる）</option>
+            </select>
+          </label>
+          <label class="f">書名の向き
+            <select id="mkTdir">
+              <option value="auto">本に合わせる（縦書きの本は縦、横書きの本は横）</option>
+              <option value="h">横書き</option>
+              <option value="v">縦書き</option>
+            </select>
+          </label>
+          <label class="f">差し色（線・帯の色）<input type="color" id="mkAccent" value="#c9a45c"></label>
+          <label class="f">背景の写真・イラスト（なくてもOK）
+            <input type="file" id="mkPhoto" accept="image/png,image/jpeg,.png,.jpg,.jpeg">
+            <small id="mkPhotoNote">選ぶと表表紙の背景に敷き、文字が読みやすいよう少し暗く（明るく）します。</small>
+          </label>
+        </div>
+        <label class="f">著者名<input type="text" id="mkAuthor" value="山田 花子"></label>
+        <label class="f">裏表紙の紹介文
+          <textarea id="mkBlurb">Kindleで出した本を、紙の本でも届けたい。そんな方のために、判型の選び方から余白の設定、表紙の作り方、入稿までを一つずつ解説します。専門用語はできるだけ使わず、画面の手順どおりに進めれば完成する構成です。</textarea>
+          <small>裏表紙の背に近い下の角（横書きは右下、縦書きは左下）にAmazonがバーコードを自動で印刷します。その位置を避けて配置します。縦書き（右綴じ）の本では紹介文も縦書きになります。</small>
+        </label>
+        <div class="row">
+          <label class="f" style="flex:1">表紙の地の色（裏表紙・背表紙にも使います）<span class="row" style="gap:8px"><input type="color" id="mkBg" value="#24395c"><button type="button" class="btn ghost" id="mkAuto" style="padding:6px 10px">画像から自動で選ぶ</button></span></label>
+        </div>
+        <label class="f">文字の書体
+          <select id="mkFont"><option value="mincho">明朝体（小説・エッセイ向き）</option><option value="gothic">ゴシック体（実用書向き）</option></select>
+        </label>
+        <label class="f">縦書き部分の数字
+          <select id="mkNum">
+            <option value="arabic">アラビア数字（例：12月・２０２６年）</option>
+            <option value="kanji-digit">漢数字・一字ずつ（例：一二月・二〇二六年）</option>
+            <option value="kanji">漢数字・十百千を使う（例：十二月・二千二十六年）</option>
+          </select>
+          <small>背表紙と、縦書き（右綴じ）の裏表紙に使われます。アラビア数字は2桁までを横並び（縦中横）にします。</small>
+        </label>
+        <label class="check"><input type="checkbox" id="mkGuides" checked><span>プレビューにガイド線を表示<small class="hint">ガイド線はPDFには入りません。</small></span></label>
+        <div class="btns"><button class="btn" id="mkPdf">入稿用の表紙PDFを作る</button></div>
+        <p class="note" id="mkStatus"></p>
+      </div>
+      <div class="preview">
+        <canvas id="mkCanvas" width="900" height="600" aria-label="表紙のプレビュー"></canvas>
+        <div class="legend">
+          <span><i style="color:var(--ng)"></i>裁ち落とし線（この外は切れる）</span>
+          <span><i style="color:var(--ok)"></i>文字を置く安全範囲</span>
+          <span><i style="color:var(--warn)"></i>バーコード位置</span>
+        </div>
+        <ul class="results" id="mkWarn" style="margin-top:10px"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="next"><button class="btn" data-go="4">次へ：入稿前の最終確認 →</button></div>
+</section>
+
+<!-- ================= STEP 4 ================= -->
+<section class="step" id="step4" hidden>
+  <div>
+    <h2>入稿前の最終確認</h2>
+    <p class="lead">KDPの「ペーパーバックのコンテンツ」画面でアップロードする前に、上から順に確認してください。チェックはこのブラウザに保存されます。</p>
+  </div>
+  <div class="panel">
+    <ul class="cl" id="checklist"></ul>
+    <p class="note" style="margin-top:12px" id="clCount"></p>
+  </div>
+  <div class="panel">
+    <h3>KDPの画面での選び方</h3>
+    <div class="tbl"><table class="vals"><tbody id="kdpTable"></tbody></table></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  数値はKDP公式ヘルプ（判型・余白・塗り足し・表紙）に基づきます（2026年9月確認）。Amazonが仕様を変えることがあるため、出版前に
+  <a href="https://kdp.amazon.co.jp/ja_JP/help/topic/GVBQ3CMEQW3W2VL6" target="_blank" rel="noopener">判型・塗り足し・余白</a> と
+  <a href="https://kdp.amazon.co.jp/ja_JP/help/topic/G201953020" target="_blank" rel="noopener">表紙の作成</a> のヘルプも確認してください。最終確認はKDPの「プレビューアー」で行います。
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+"use strict";
+/* ---------- KDP仕様 ---------- */
+const TRIMS = [
+  ["5x8",5,8,"小説・エッセイ"],["5.06x7.81",5.06,7.81,""],["5.25x8",5.25,8,""],
+  ["5.5x8.5",5.5,8.5,"小説・自己啓発"],["5.83x8.27",5.83,8.27,"★おすすめ ／ A5・日本の単行本に近く、Googleドキュメントでもそのまま使える"],
+  ["6x9",6,9,"海外の実用書・ビジネス書で一般的"],["6.14x9.21",6.14,9.21,""],
+  ["6.69x9.61",6.69,9.61,""],["7x10",7,10,"図解の多い本"],["7.44x9.69",7.44,9.69,""],
+  ["7.5x9.25",7.5,9.25,""],["8x10",8,10,"写真集・絵本"],["8.25x6",8.25,6,"横長"],
+  ["8.25x8.25",8.25,8.25,"正方形"],["8.5x8.5",8.5,8.5,"正方形・絵本"],
+  ["8.25x11",8.25,11,"ワークブック"],["8.5x11",8.5,11,"レターサイズ・ワークブック"],["8.27x11.69",8.27,11.69,"A4"]
+];
+const PAPERS = {
+  white:{m:0.002252,label:"白色用紙・白黒",sub:"いちばん一般的",kdp:"白黒インク・白い用紙"},
+  cream:{m:0.0025,label:"クリーム用紙・白黒",sub:"小説向き・やや厚い",kdp:"白黒インク・クリーム色の用紙"},
+  color_standard:{m:0.002252,label:"白色・スタンダードカラー",sub:"図解・カラー写真（価格重視）",kdp:"標準カラーインク・白い用紙"},
+  color_premium:{m:0.002347,label:"白色・プレミアムカラー",sub:"写真集・絵本（高画質）",kdp:"プレミアムカラーインク・白い用紙"}
+};
+const GUTTERS = [[24,150,0.375],[151,300,0.5],[301,500,0.625],[501,700,0.75],[701,828,0.875]];
+const BLEED = 0.125, MIN_PAGES = 24, MAX_PAGES = 828, SPINE_TEXT_MIN = 80, SPINE_SAFE = 0.0625, SAFE = 0.25, DPI = 300;
+
+const $ = s => document.querySelector(s);
+const mm = inch => (inch * 25.4).toFixed(1);
+const f3 = n => (+n).toFixed(3).replace(/\.?0+$/, "");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("kdpnavi:"+k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("kdpnavi:"+k, JSON.stringify(v)); }catch(e){} }
+};
+const state = Object.assign({trim:"5.83x8.27", paper:"white", pages:120, bleed:false, dir:"ltr"}, store.get("settings", {}));
+// 2026-12 基準をA5に変更。以前の初期値（6x9）のまま保存されている場合は一度だけA5に切り替える
+if (!store.get("a5base", false)) { if (state.trim === "6x9") state.trim = "5.83x8.27"; store.set("a5base", true); }
+
+function gutterFor(p){
+  const c = Math.min(Math.max(p, MIN_PAGES), MAX_PAGES);
+  return GUTTERS.find(g => c >= g[0] && c <= g[1])[2];
+}
+function calc(){
+  const t = TRIMS.find(x => x[0] === state.trim) || TRIMS[5];
+  const w = t[1], h = t[2];
+  const spine = +(state.pages * PAPERS[state.paper].m).toFixed(4);
+  return { w, h, spine, gutter: gutterFor(state.pages),
+    fullW: +(w*2 + spine + BLEED*2).toFixed(4), fullH: +(h + BLEED*2).toFixed(4),
+    pageW: state.bleed ? w + BLEED : w, pageH: state.bleed ? h + BLEED*2 : h,
+    outMin: state.bleed ? 0.375 : 0.25, spineText: state.pages >= SPINE_TEXT_MIN, rtl: state.dir === "rtl" };
+}
+/* 表紙の各面の位置（P: インチ → 描画座標）。右綴じは表表紙が左・裏表紙が右、バーコードは裏表紙の左下（KDPヘルプ） */
+function geom(c, P){
+  const spX0 = P(BLEED + c.w), spX1 = P(BLEED + c.w + c.spine);
+  const left = [P(BLEED), spX0], right = [spX1, P(c.fullW - BLEED)];
+  return { spX0, spX1,
+    back: c.rtl ? right : left, front: c.rtl ? left : right,
+    frontArea: c.rtl ? [P(0), spX0] : [spX1, P(c.fullW)],
+    barX: c.rtl ? spX1 + (P(SAFE) - P(0)) : spX0 - (P(SAFE + 2) - P(0)) };
+}
+
+/* ---------- STEP 1 UI ---------- */
+$("#trim").innerHTML = TRIMS.map(t => `<option value="${t[0]}">${t[1]} × ${t[2]} インチ（${Math.round(t[1]*25.4)} × ${Math.round(t[2]*25.4)} mm）${t[3] ? " — " + t[3] : ""}</option>`).join("");
+$("#papers").innerHTML = Object.entries(PAPERS).map(([k,p]) =>
+  `<label><input type="radio" name="paper" value="${k}"><span>${p.label}<small>${p.sub}</small></span></label>`).join("");
+
+function syncInputs(){
+  $("#trim").value = state.trim;
+  $("#pages").value = state.pages;
+  $("#mkPages").value = state.pages;
+  $("#bleed").checked = state.bleed;
+  document.querySelectorAll('input[name=paper]').forEach(r => r.checked = r.value === state.paper);
+  document.querySelectorAll('input[name=dir]').forEach(r => r.checked = r.value === state.dir);
+}
+$("#dirs").addEventListener("change", e => { if (e.target.name === "dir") { state.dir = e.target.value; update(); renderChecklist(); } });
+$("#trim").addEventListener("change", e => { state.trim = e.target.value; update(); });
+$("#pages").addEventListener("input", e => { const v = parseInt(e.target.value, 10); if (v > 0) { state.pages = v; update(); } });
+$("#mkPages").addEventListener("input", e => { const v = parseInt(e.target.value, 10); if (v > 0) { state.pages = v; $("#pages").value = v; update(); } });
+$("#bleed").addEventListener("change", e => { state.bleed = e.target.checked; update(); });
+$("#papers").addEventListener("change", e => { if (e.target.name === "paper") { state.paper = e.target.value; update(); } });
+
+document.querySelectorAll(".os button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".os button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("#howWin").hidden = b.dataset.os !== "win"; $("#howMac").hidden = b.dataset.os !== "mac"; $("#howGdoc").hidden = b.dataset.os !== "gdoc";
+}));
+if (/Mac/i.test(navigator.platform || navigator.userAgent)) document.querySelector('.os button[data-os=mac]').click();
+
+function update(){
+  store.set("settings", state);
+  const c = calc();
+  const t = TRIMS.find(x => x[0] === state.trim);
+  $("#sbTrim").textContent = `${t[1]} × ${t[2]} in`;
+  $("#sbTrimMm").textContent = `${mm(t[1])} × ${mm(t[2])} mm ／ ${c.rtl ? "縦書き・右綴じ" : "横書き・左綴じ"}`;
+  $("#tateNote").hidden = !c.rtl;
+  const cm = v => (v * 2.54).toFixed(2);
+  document.querySelectorAll(".gd-top,.gd-bottom").forEach(e => e.textContent = `${cm(0.75)} cm`);
+  document.querySelectorAll(".gd-side").forEach(e => e.textContent = `${cm(c.gutter + 0.25)} cm`);
+  const gOk = ["5.83x8.27", "8.27x11.69", "8.5x11"].includes(state.trim);
+  $("#gdocTrimNote").innerHTML = gOk ? `いま選んでいる判型（${t[1]} × ${t[2]} in）は、Googleドキュメントの用紙サイズにあります。`
+    : `<span style="color:var(--warn)">いま選んでいる判型（${t[1]} × ${t[2]} in）はGoogleドキュメントで選べません。</span>手順1の判型を「5.83 × 8.27（A5）」に変えると、そのまま使えます。`;
+  $("#sbPages").textContent = `${state.pages} ページ`;
+  $("#sbPaper").textContent = PAPERS[state.paper].label;
+  $("#sbGutter").textContent = `${c.gutter} in`;
+  $("#sbGutterMm").textContent = `${mm(c.gutter)} mm`;
+  $("#sbSpine").textContent = `${f3(c.spine)} in`;
+  $("#sbSpineMm").textContent = `${mm(c.spine)} mm`;
+  $("#sbCover").textContent = `${f3(c.fullW)} × ${f3(c.fullH)} in`;
+  $("#sbCoverPx").textContent = `${Math.round(c.fullW*DPI)} × ${Math.round(c.fullH*DPI)} px`;
+  $("#trimNote").textContent = t[3] ? t[3].replace("★おすすめ ／ ","") : "";
+
+  const recTop = 0.75, recBottom = 0.75, recOut = c.outMin + 0.25, recIn = c.gutter + 0.25;
+  const pageWarn = state.pages < MIN_PAGES ? `<br><span style="color:var(--ng)">KDPは最低${MIN_PAGES}ページ必要です</span>` : state.pages > MAX_PAGES ? `<br><span style="color:var(--ng)">上限${MAX_PAGES}ページを超えています</span>` : "";
+  const row = (name, min, rec, memo) => `<tr><td>${name}</td><td class="n">${min}</td><td class="rec">${rec}</td><td class="hint">${memo}</td></tr>`;
+  $("#wordTable").innerHTML =
+    row("用紙の幅", "—", `${mm(c.pageW)} mm`, state.bleed ? `仕上がり幅＋塗り足し3.2mm（${f3(c.pageW)} in）` : `${f3(c.pageW)} in`) +
+    row("用紙の高さ", "—", `${mm(c.pageH)} mm`, state.bleed ? `仕上がり高さ＋塗り足し上下3.2mmずつ（${f3(c.pageH)} in）` : `${f3(c.pageH)} in`) +
+    (c.rtl
+      ? row("左・右（両方同じ値）", `ノド ${mm(c.gutter)} mm`, `${mm(recIn)} mm`, `右綴じでは奇数ページの右側が綴じる側（ノド）になります。左右を同じ値にすれば、どちらが綴じ側でも足ります。ページ数${state.pages}で必要な値です。${pageWarn}`)
+      : row("内側（ノド）", `${mm(c.gutter)} mm`, `${mm(recIn)} mm`, `綴じる側。ページ数${state.pages}で必要な値です。ページ数が増えると広くなります。${pageWarn}`) +
+        row("外側（小口）", `${mm(c.outMin)} mm`, `${mm(recOut)} mm`, "本を開いたときの外側")) +
+    row("上（天）", `${mm(c.outMin)} mm`, `${mm(recTop)} mm`, "") +
+    row("下（地）", `${mm(c.outMin)} mm`, `${mm(recBottom)} mm`, "ページ番号もこの内側に入れます") +
+    (c.rtl
+      ? row("印刷の形式", "—", "標準", "「とじしろ」は0のまま。文字列の方向は「縦書き」、印刷の向きは「縦」")
+      : row("印刷の形式", "—", "見開きページ", "「とじしろ」は0のまま"));
+
+  drawCoverFig(c);
+  $("#dFull").textContent = `${f3(c.fullW)} × ${f3(c.fullH)} in`;
+  $("#dFullMm").textContent = `${mm(c.fullW)} × ${mm(c.fullH)} mm`;
+  $("#dPx").textContent = `${Math.round(c.fullW*DPI)} × ${Math.round(c.fullH*DPI)} px`;
+  $("#dSpineText").textContent = c.spineText ? "入れられます" : "入れられません";
+  $("#dSpineText").style.color = c.spineText ? "var(--ok)" : "var(--ng)";
+  $("#dSpineTextS").textContent = c.spineText ? `背の両端から${mm(SPINE_SAFE)}mm以上離す` : `${SPINE_TEXT_MIN}ページ未満の本は背に文字を入れると差し戻されます`;
+
+  renderKdpTable(c);
+  $("#mkSpec").innerHTML = `${PAPERS[state.paper].label}・${t[1]} × ${t[2]} in・${c.rtl ? "右綴じ" : "左綴じ"} → 背表紙 <b>${mm(c.spine)} mm</b>、全体 <b>${f3(c.fullW)} × ${f3(c.fullH)} in</b>（${mm(c.fullW)} × ${mm(c.fullH)} mm）。` +
+    (state.pages < MIN_PAGES ? `<br><span style="color:var(--ng)">KDPは最低${MIN_PAGES}ページ必要です。</span>` : c.spineText && c.spine - SPINE_SAFE*2 < 0.08 ? "背表紙が細いため、背は無地にします（文字を入れると小さすぎて読めません）。" : c.spineText ? "背表紙に書名・著者名が入ります。" : `${SPINE_TEXT_MIN}ページ未満なので背表紙は無地になります。`);
+  if (document.activeElement !== $("#mkPages")) $("#mkPages").value = state.pages;
+  scheduleMaker();
+}
+
+/* 表紙の展開図（SVG） */
+function drawCoverFig(c){
+  const W = 760, pad = 26, sx = (W - pad*2) / c.fullW, H = c.fullH * sx + pad*2 + 30;
+  const X = v => pad + v*sx, Y = v => pad + v*sx;
+  const g = geom(c, X), top = Y(BLEED), pw = c.w*sx, ph = c.h*sx, sf = SAFE*sx;
+  const lbl = (x, y, t, cls = "") => `<text x="${x}" y="${y}" text-anchor="middle" class="${cls}">${t}</text>`;
+  const panel = (x0, name) => `<rect x="${x0}" y="${top}" width="${pw}" height="${ph}" fill="var(--sheet)" stroke="var(--line)"/>
+  <rect x="${x0+sf}" y="${top+sf}" width="${pw-sf*2}" height="${ph-sf*2}" fill="none" stroke="var(--ok)" stroke-dasharray="5 4"/>
+  ${lbl(x0 + pw/2, top + ph/2 - 8, name, "b")}${lbl(x0 + pw/2, top + ph/2 + 12, `${c.w} × ${c.h} in`, "n")}`;
+  const by = Y(BLEED + c.h - SAFE - 1.2);
+  $("#coverFig").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="表紙の展開図">
+  <style>text{font:12px var(--f-body);fill:var(--muted)} .b{font:700 14px var(--f-body);fill:var(--ink)} .n{font:12px var(--f-num);fill:var(--ai)}</style>
+  <rect x="${X(0)}" y="${Y(0)}" width="${c.fullW*sx}" height="${c.fullH*sx}" fill="var(--ng-soft)" stroke="var(--ng)" stroke-dasharray="4 3"/>
+  ${panel(g.back[0], "裏表紙")}${panel(g.front[0], "表表紙")}
+  <rect x="${g.spX0}" y="${top}" width="${Math.max(g.spX1 - g.spX0, 2)}" height="${ph}" fill="var(--ai)"/>
+  <rect x="${g.barX}" y="${by}" width="${2*sx}" height="${1.2*sx}" fill="var(--warn-soft)" stroke="var(--warn)"/>
+  ${lbl(g.barX + sx, by + 0.65*sx, "バーコード")}
+  ${lbl((g.spX0 + g.spX1)/2, Y(0) - 8, `背 ${mm(c.spine)} mm`, "n")}
+  ${lbl(X(c.fullW/2), H - 10, `全体 ${f3(c.fullW)} × ${f3(c.fullH)} in（外周の赤い帯 ${mm(BLEED)} mm は塗り足し）${c.rtl ? "／右綴じは表表紙が左" : ""}`)}
+  </svg>`;
+}
+
+function renderKdpTable(c){
+  const t = TRIMS.find(x => x[0] === state.trim);
+  const r = (k, v) => `<tr><th style="width:40%">${k}</th><td>${v}</td></tr>`;
+  $("#kdpTable").innerHTML =
+    r("言語・読む方向", c.rtl ? "日本語 ／ <b>右から左</b>（縦書き）。表紙PDFも表表紙が左の並びで出す" : "日本語 ／ 左から右（横書き）") +
+    r("インクと用紙の種類", PAPERS[state.paper].kdp) +
+    r("判型", `${t[1]} × ${t[2]} in（${mm(t[1])} × ${mm(t[2])} mm）`) +
+    r("塗り足し設定", state.bleed ? "塗り足しあり" : "塗り足しなし") +
+    r("ペーパーバックの表紙仕上げ", "光沢 または マット（どちらでも入稿可。迷ったらマット）") +
+    r("原稿（本文）", "本文PDFをアップロード") +
+    r("表紙", "「既に用意した表紙をアップロード」→ 表紙PDF");
+}
+
+/* ---------- タブ ---------- */
+function go(n){
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.step == n));
+  for (let i = 1; i <= 4; i++) $("#step"+i).hidden = i != n;
+  store.set("step", n);
+  window.scrollTo({top:0, behavior:"smooth"});
+  if (n == 3) scheduleMaker();
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => go(t.dataset.step)));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+
+/* ---------- ファイル選択の共通処理 ---------- */
+function setupDrop(zone, input, handler){
+  zone.addEventListener("click", () => input.click());
+  zone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
+  zone.addEventListener("dragover", e => { e.preventDefault(); zone.classList.add("over"); });
+  zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+  zone.addEventListener("drop", e => { e.preventDefault(); zone.classList.remove("over"); if (e.dataTransfer.files[0]) handler(e.dataTransfer.files[0]); });
+  input.addEventListener("change", () => { if (input.files[0]) handler(input.files[0]); input.value = ""; });
+}
+function resItem(level, text, fix){
+  const label = {ok:"OK", warn:"注意", ng:"要修正", info:"情報"}[level];
+  return `<li class="res ${level}"><span class="pill">${label}</span><div><p>${text}</p>${fix ? `<p class="fix">${fix}</p>` : ""}</div></li>`;
+}
+function verdictText(items){
+  const ng = items.filter(i => i[0] === "ng").length, warn = items.filter(i => i[0] === "warn").length;
+  if (ng) return [`要修正が ${ng} 件あります。赤い項目を直してから、もう一度チェックしてください。`, "var(--ng)"];
+  if (warn) return [`入稿できる状態です（注意が ${warn} 件。内容を確認してください）`, "var(--warn)"];
+  return ["入稿できる状態です", "var(--ok)"];
+}
+function showResults(listEl, verdictEl, items){
+  listEl.innerHTML = items.map(i => resItem(...i)).join("");
+  const [t, col] = verdictText(items);
+  verdictEl.textContent = t; verdictEl.style.color = col;
+}
+function download(blob, name){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function pdfReady(){
+  if (!window.pdfjsLib) return false;
+  return true;
+}
+const sizeLabel = (w, h) => {
+  const m = TRIMS.find(t => Math.abs(t[1]-w) < 0.02 && Math.abs(t[2]-h) < 0.02);
+  if (m) return `${m[1]} × ${m[2]} in`;
+  const a = [["A4",8.27,11.69],["B5",7.17,10.12],["A5",5.83,8.27],["B6",5.04,7.17],["レター",8.5,11]].find(p => Math.abs(p[1]-w) < 0.03 && Math.abs(p[2]-h) < 0.03);
+  return `${f3(w.toFixed(3))} × ${f3(h.toFixed(3))} in（${mm(w)} × ${mm(h)} mm${a ? "＝" + a[0] + "サイズ" : ""}）`;
+};
+
+/* ---------- STEP 2: 本文PDFチェック ---------- */
+setupDrop($("#dropInterior"), $("#fileInterior"), checkInterior);
+
+async function checkInterior(file){
+  const prog = $("#intProg"), bar = prog.querySelector("i"), status = $("#intStatus");
+  if (!pdfReady()) { status.textContent = "PDFを読む部品を読み込めませんでした。インターネットにつながった状態で、このページを開き直してください。"; return; }
+  prog.hidden = false; bar.style.width = "0%"; $("#intResultPanel").hidden = true;
+  status.textContent = `「${file.name}」を読み込んでいます…`;
+  let pdf;
+  try { pdf = await pdfjsLib.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise; }
+  catch (e) { prog.hidden = true; status.textContent = "このPDFを開けませんでした。パスワード付きや壊れたPDFでないか確認し、Wordから書き出し直してください。"; return; }
+
+  const n = pdf.numPages;
+  const sizes = new Map(), fontsMissing = new Set(), fontsSeen = new Set();
+  const viol = {inside:[], outside:[], top:[], bottom:[]};
+  const min = {inside:Infinity, outside:Infinity, top:Infinity, bottom:Infinity};
+  const fontSample = new Set(), c0 = calc();
+  const step = Math.max(1, Math.floor(n / 25));
+  for (let i = 1; i <= n; i += step) fontSample.add(i);
+  let firstW = 0, firstH = 0, inkPages = 0;
+  const RS = 1.5; // 108dpi で描画して、インク（文字・画像）のある範囲から余白を測る。縦書き・横書きの区別なく使える
+  const cv = document.createElement("canvas"), cx = cv.getContext("2d", {willReadFrequently: true});
+  const om = state.bleed ? 0.375 : 0.25, gut = gutterFor(n);
+
+  for (let i = 1; i <= n; i++){
+    const page = await pdf.getPage(i);
+    const vp = page.getViewport({scale: RS});
+    const W = vp.width / RS / 72, H = vp.height / RS / 72;
+    if (i === 1) { firstW = W; firstH = H; }
+    const key = `${W.toFixed(3)}x${H.toFixed(3)}`;
+    if (!sizes.has(key)) sizes.set(key, {w:W, h:H, pages:[]});
+    sizes.get(key).pages.push(i);
+
+    cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+    cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+    try { await page.render({canvasContext: cx, viewport: vp}).promise; } catch (e) {}
+    const d = cx.getImageData(0, 0, cv.width, cv.height).data;
+    let mnX = cv.width, mxX = -1, mnY = cv.height, mxY = -1;
+    for (let y = 0; y < cv.height; y++) {
+      const row = y * cv.width * 4;
+      for (let x = 0; x < cv.width; x++) {
+        const o = row + x*4;
+        if (d[o] + d[o+1] + d[o+2] < 660) { // ほぼ白以外 = インクあり
+          if (x < mnX) mnX = x; if (x > mxX) mxX = x;
+          if (y < mnY) mnY = y; if (y > mxY) mxY = y;
+        }
+      }
+    }
+    if (mxX >= 0) {
+      inkPages++;
+      const px = v => v / RS / 72;
+      const lm = px(mnX), rm = px(cv.width - 1 - mxX), tm = px(mnY), bm = px(cv.height - 1 - mxY);
+      // 左綴じ：奇数ページは右ページで綴じ側が左。右綴じ：奇数ページは左ページで綴じ側が右
+      const bindLeft = (i % 2 === 1) !== c0.rtl;
+      const m = {inside: bindLeft ? lm : rm, outside: bindLeft ? rm : lm, top: tm, bottom: bm};
+      for (const k in m) if (m[k] < min[k]) min[k] = m[k];
+      if (m.inside < gut - 0.015) viol.inside.push(i);
+      if (m.outside < om - 0.015) viol.outside.push(i);
+      if (m.top < om - 0.015) viol.top.push(i);
+      if (m.bottom < om - 0.015) viol.bottom.push(i);
+    }
+    if (fontSample.has(i)) {
+      try {
+        // 設定されただけで文字を描いていないフォント（ReportLabなどが毎ページ既定で出すHelvetica等）は数えない
+        const ops = await page.getOperatorList(), O = pdfjsLib.OPS;
+        const SHOW = new Set([O.showText, O.showSpacedText, O.nextLineShowText, O.nextLineSetSpacingShowText]);
+        let cur = null;
+        for (let j = 0; j < ops.fnArray.length; j++){
+          if (ops.fnArray[j] === O.setFont) { cur = ops.argsArray[j][0]; continue; }
+          if (!SHOW.has(ops.fnArray[j]) || cur === null) continue;
+          try {
+            const f = page.commonObjs.get(cur);
+            const nm = (f && (f.name || f.loadedName)) || cur;
+            fontsSeen.add(nm);
+            if (f && f.missingFile) fontsMissing.add(nm);
+          } catch (e) {}
+          cur = null;
+        }
+      } catch (e) {}
+    }
+    page.cleanup();
+    if (i % 5 === 0 || i === n) { bar.style.width = (i / n * 100) + "%"; status.textContent = `チェック中… ${i} / ${n} ページ`; await new Promise(r => setTimeout(r)); }
+  }
+
+  /* ページ数をツール全体に反映（KDPは奇数ページの最後に白紙を足す） */
+  state.pages = n; syncInputs(); update();
+  const c = calc();
+  const items = [];
+
+  // ページ数
+  if (n < MIN_PAGES) items.push(["ng", `ページ数が ${n} ページです。KDPのペーパーバックは最低 ${MIN_PAGES} ページ必要です。`, "本文を増やすか、はじめに・目次・あとがき・著者紹介などのページを加えてください。"]);
+  else if (n > MAX_PAGES) items.push(["ng", `ページ数が ${n} ページで、上限 ${MAX_PAGES} ページを超えています。`, "上下巻に分けることを検討してください。"]);
+  else items.push(["ok", `ページ数は ${n} ページです（${MIN_PAGES}〜${MAX_PAGES}ページの範囲内）。${n % 2 ? "奇数なので、KDPが最後に白紙を1ページ足します（問題ありません）。" : ""}`, `上部の「本文ページ数」も ${n} に更新しました。背表紙の幅は ${mm(c.spine)} mm です。`]);
+
+  // サイズの統一
+  if (sizes.size > 1) {
+    const list = [...sizes.values()].map(s => `${sizeLabel(s.w, s.h)}：${s.pages.length}ページ（例 p.${s.pages.slice(0,3).join(", ")}）`).join("<br>");
+    items.push(["ng", "ページによってサイズが違います。", `すべてのページを同じサイズにしてください。<br>${list}`]);
+  }
+  // 判型との一致
+  const near = (a, b) => Math.abs(a - b) < 0.02;
+  const trimW = c.w, trimH = c.h;
+  if (near(firstW, trimW) && near(firstH, trimH)) {
+    items.push(["ok", `ページサイズは ${sizeLabel(firstW, firstH)} で、選んだ判型と一致しています（塗り足しなし）。`]);
+    if (state.bleed) { state.bleed = false; syncInputs(); update(); items.push(["info", "PDFが塗り足しなしのサイズなので、「塗り足し」設定をオフに切り替えました。"]); }
+  } else if (near(firstW, trimW + BLEED) && near(firstH, trimH + BLEED*2)) {
+    items.push(["ok", `ページサイズは ${sizeLabel(firstW, firstH)} で、選んだ判型の「塗り足しあり」サイズと一致しています。`, "KDPの画面では「塗り足しあり」を選んでください。"]);
+    if (!state.bleed) { state.bleed = true; syncInputs(); update(); }
+  } else {
+    const other = TRIMS.find(t => (near(firstW, t[1]) && near(firstH, t[2])) || (near(firstW, t[1]+BLEED) && near(firstH, t[2]+BLEED*2)));
+    if (other) items.push(["warn", `ページサイズ ${sizeLabel(firstW, firstH)} は、選んだ判型（${trimW} × ${trimH} in）と違いますが、KDPの判型 ${other[1]} × ${other[2]} in には合っています。`, `この判型で出すなら、手順1の判型を「${other[1]} × ${other[2]}」に変えてください（表紙サイズも変わります）。`]);
+    else items.push(["ng", `ページサイズが ${sizeLabel(firstW, firstH)} で、KDPの判型に合っていません。`, `Wordの用紙サイズを 幅 ${mm(c.pageW)} mm × 高さ ${mm(c.pageH)} mm に変えて、PDFを書き出し直してください。A5やB6などの日本の用紙サイズのままだとエラーになります。`]);
+  }
+  // 余白
+  if (inkPages === 0) {
+    items.push(["warn", "すべてのページが白紙として読み取られました。余白の自動チェックはできません。", "書き出したPDFを開いて、中身が入っているか確認してください。"]);
+  } else {
+    const pg = a => a.slice(0, 8).join(", ") + (a.length > 8 ? ` ほか${a.length - 8}ページ` : "");
+    const side = c.rtl ? "（右綴じ：奇数ページは右端、偶数ページは左端）" : "（左綴じ：奇数ページは左端、偶数ページは右端）";
+    if (viol.inside.length) items.push(["ng", `ノド（綴じる側）の余白が足りないページがあります：p.${pg(viol.inside)}`, `${n}ページの本はノドに ${mm(c.gutter)} mm 以上必要です${side}。いちばん狭い所は ${mm(Math.max(0,min.inside))} mm です。Wordの余白${c.rtl ? "「左」「右」を両方" : "「内側」を"} ${mm(c.gutter + 0.25)} mm にしてください。${c.rtl ? "" : "縦書きの本なら、手順1で「縦書き（右綴じ）」を選んでから再チェックしてください。"}`]);
+    else items.push(["ok", `ノドの余白は十分です${side}。最も狭い所 ${mm(min.inside)} mm ／ 必要 ${mm(c.gutter)} mm。`]);
+    const sides = [["outside","外側（小口）"],["top","上（天）"],["bottom","下（地）"]];
+    const bad = sides.filter(([k]) => viol[k].length);
+    const lvl = state.bleed ? "warn" : "ng";
+    if (bad.length) bad.forEach(([k, name]) => items.push([lvl, `${name}の端から ${mm(om)} mm 以内に、文字か画像があるページがあります：p.${pg(viol[k])}`, state.bleed ? "端まで伸ばした写真・色ベタなら問題ありません。文字やページ番号の場合は内側に移してください。" : `いちばん狭い所は ${mm(Math.max(0,min[k]))} mm です。余白を広げるか、はみ出している文字・ページ番号・画像を内側に移してください。`]));
+    else items.push(["ok", `外側・上・下の余白も十分です（最も狭い所 ${mm(Math.min(min.outside, min.top, min.bottom))} mm ／ 必要 ${mm(om)} mm）。`]);
+  }
+  // フォント
+  if (fontsMissing.size) items.push(["ng", `埋め込まれていないフォントがあります：${[...fontsMissing].slice(0,5).map(esc).join("、")}`, "Windowsは「PDF/A準拠」にチェック、Macは「印刷に最適」で書き出し直してください。直らない場合は、Wordのオプション →「保存」→「ファイルにフォントを埋め込む」をオンにします。"]);
+  else if (fontsSeen.size) items.push(["ok", `フォントはすべて埋め込まれています（${fontsSeen.size}種類を確認）。`]);
+  items.push(["info", "画像の解像度、章が右ページから始まっているか、目次のページ番号は自動では確認できません。", "手順4のチェックリストで確認してください。"]);
+
+  prog.hidden = true;
+  status.textContent = `「${file.name}」のチェックが終わりました。`;
+  $("#intResultPanel").hidden = false;
+  showResults($("#intResults"), $("#intVerdict"), items);
+}
+
+/* ---------- 画像 → PDF（JPEGをそのまま埋め込む最小構成のPDF） ---------- */
+function jpegToPdf(jpg, pxW, pxH, wIn, hIn){
+  const enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const push = d => { const b = typeof d === "string" ? enc.encode(d) : d; parts.push(b); len += b.length; };
+  const W = +(wIn * 72).toFixed(3), H = +(hIn * 72).toFixed(3);
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n${body}\nendobj\n`); };
+  push("%PDF-1.4\n%âãÏÓ\n");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  offs[4] = len;
+  push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pxW} /Height ${pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
+  push(jpg); push("\nendstream\nendobj\n");
+  const content = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  obj(5, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const xref = len;
+  let x = "xref\n0 6\n0000000000 65535 f \n";
+  for (let i = 1; i <= 5; i++) x += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+  push(x + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, {type:"application/pdf"});
+}
+async function canvasToPdf(cv, wIn, hIn){
+  const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.95));
+  return jpegToPdf(new Uint8Array(await blob.arrayBuffer()), cv.width, cv.height, wIn, hIn);
+}
+function loadImage(file){
+  return new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = URL.createObjectURL(file); });
+}
+function edgeColor(img){
+  const s = document.createElement("canvas"); s.width = 40; s.height = 40;
+  const x = s.getContext("2d"); x.drawImage(img, 0, 0, 40, 40);
+  const d = x.getImageData(0, 0, 40, 40).data; let r = 0, g = 0, b = 0, k = 0;
+  for (let i = 0; i < 40; i++) for (const [px, py] of [[i,0],[i,39],[0,i],[39,i]]) { const o = (py*40+px)*4; r += d[o]; g += d[o+1]; b += d[o+2]; k++; }
+  return `rgb(${Math.round(r/k)},${Math.round(g/k)},${Math.round(b/k)})`;
+}
+function hasAlpha(img){
+  const s = document.createElement("canvas"); s.width = Math.min(400, img.naturalWidth); s.height = Math.round(s.width * img.naturalHeight / img.naturalWidth) || 1;
+  const x = s.getContext("2d"); x.drawImage(img, 0, 0, s.width, s.height);
+  const d = x.getImageData(0, 0, s.width, s.height).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return true;
+  return false;
+}
+
+/* ---------- STEP 3-A: 表紙チェック ---------- */
+setupDrop($("#dropCover"), $("#fileCover"), checkCover);
+
+async function checkCover(file){
+  const c = calc(), items = [], actions = $("#covActions");
+  actions.innerHTML = "";
+  const isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
+  const near = (a, b, tol = 0.02) => Math.abs(a - b) <= tol;
+  const impliedPages = w => Math.round((w - c.w*2 - BLEED*2) / PAPERS[state.paper].m);
+
+  if (isPdf) {
+    if (!pdfReady()) { items.push(["ng", "PDFを読む部品を読み込めませんでした。", "インターネットにつながった状態で、このページを開き直してください。"]); }
+    else {
+      try {
+        const pdf = await pdfjsLib.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
+        const p = await pdf.getPage(1); const [x0,y0,x1,y1] = p.view;
+        let W = (x1-x0)/72, H = (y1-y0)/72; if (p.rotate % 180) [W, H] = [H, W];
+        if (pdf.numPages > 1) items.push(["ng", `表紙PDFが ${pdf.numPages} ページあります。`, "表紙は裏表紙・背・表表紙を横につなげた1ページだけのPDFにしてください。"]);
+        if (near(W, c.fullW) && near(H, c.fullH)) items.push(["ok", `サイズは ${f3(W.toFixed(3))} × ${f3(H.toFixed(3))} in で、必要なサイズと一致しています。`]);
+        else {
+          if (!near(H, c.fullH)) items.push(["ng", `高さが ${f3(H.toFixed(3))} in です。必要な高さは ${f3(c.fullH)} in（${mm(c.fullH)} mm）です。`, near(H, c.h) ? "塗り足し（上下3.2mmずつ）が入っていないようです。上下に背景を伸ばして書き出し直してください。" : "判型が違う可能性があります。手順1の判型を確認してください。"]);
+          if (!near(W, c.fullW)) {
+            const ip = impliedPages(W);
+            const hint = ip > 0 && ip < 1000 && Math.abs(W - c.fullW) < 1 ? `背表紙の幅から逆算すると、約${ip}ページ用の表紙のようです。本文は${state.pages}ページなので、背表紙の幅を ${mm(c.spine)} mm にして作り直してください。` : `全体の幅を ${f3(c.fullW)} in（${mm(c.fullW)} mm）にしてください。`;
+            items.push(["ng", `幅が ${f3(W.toFixed(3))} in です。必要な幅は ${f3(c.fullW)} in です。`, hint]);
+          }
+        }
+        items.push(["info", "PDFの表紙は中の文字位置までは確認できません。", "表紙ガイド画像を重ねて、文字が緑の枠の内側にあるか確認してください。"]);
+        if (W > H) offerRtl(items, actions, {name: file.name, W, H,
+          getSrc: async () => {
+            const s = Math.min(300 / 72, 9000 / (x1 - x0)), vp = p.getViewport({scale: s});
+            const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+            const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+            const task = p.render({canvasContext: cx, viewport: vp});
+            const timer = new Promise((_, ng) => setTimeout(() => { task.cancel(); ng(new Error("timeout")); }, 60000));
+            await Promise.race([task.promise, timer]);
+            return cv;
+          },
+          // 表表紙（右側）でいちばん大きな文字を書名の候補にする（文字が画像になっているPDFでは見つからない）
+          getTitle: async frontX => {
+            const tc = await p.getTextContent(), its = tc.items.filter(t => t.str.trim() && t.transform[4] / 72 > frontX);
+            if (!its.length) return "";
+            const size = t => Math.hypot(t.transform[2], t.transform[3]), max = Math.max(...its.map(size));
+            return its.filter(t => size(t) > max * 0.85).map(t => t.str.trim()).join("").slice(0, 40);
+          }});
+      } catch (e) { items.push(["ng", "このPDFを開けませんでした。", "デザインソフトから「PDF（印刷）」で書き出し直してください。"]); }
+    }
+  } else {
+    let img; try { img = await loadImage(file); } catch (e) { items.push(["ng", "画像を開けませんでした。", "PNGかJPGで書き出し直してください。"]); }
+    if (img) {
+      const pw = img.naturalWidth, ph = img.naturalHeight;
+      const needW = Math.round(c.fullW*DPI), needH = Math.round(c.fullH*DPI);
+      const ratio = (pw/ph) / (c.fullW/c.fullH) - 1, dpi = ph / c.fullH;
+      items.push(["info", `画像のサイズ：${pw} × ${ph} px ／ 必要：${needW} × ${needH} px`]);
+      if (pw < ph) {
+        items.push(["ng", "表表紙だけの画像のようです。", "紙の本は裏表紙・背表紙が必要です。下の「B. 表紙をここで作る」でこの画像を使うと、入稿用の表紙を作れます。"]);
+        const b = document.createElement("button"); b.className = "btn"; b.textContent = "この画像で表紙を作る（Bへ）";
+        b.onclick = () => { maker.front = img; setMode("image"); $("#mkFrontNote").textContent = `${file.name}（${pw} × ${ph} px）`; autoColor(); scheduleMaker(); $("#mkCanvas").scrollIntoView({behavior:"smooth", block:"center"}); };
+        actions.appendChild(b);
+      } else {
+        if (Math.abs(ratio) <= 0.005) items.push(["ok", "縦横の比率は必要なサイズと一致しています。"]);
+        else if (Math.abs(ratio) <= 0.06) {
+          const ip = impliedPages(pw / dpi);
+          items.push(["ng", `全体の幅が合っていません（${(ratio*100).toFixed(1)}%ずれ）。背表紙の幅が違うようです。`, `${ip > 0 ? `約${ip}ページ用の表紙になっています。` : ""}本文は${state.pages}ページなので、背表紙を ${mm(c.spine)} mm にして、全体 ${needW} × ${needH} px で作り直してください。`]);
+        }
+        else items.push(["ng", `縦横の比率が合っていません（${(ratio*100).toFixed(1)}%ずれ）。`, `判型やページ数が違うサイズで作られています。Canvaで ${needW} × ${needH} px のデザインを作り直してください。`]);
+        if (dpi >= 295) items.push(["ok", `解像度は約 ${Math.round(dpi)} dpi です（300dpi以上必要）。`]);
+        else if (dpi >= 240) items.push(["warn", `解像度が約 ${Math.round(dpi)} dpi で、少し足りません（300dpi推奨）。`, `可能なら ${needW} × ${needH} px で書き出し直してください。そのままでも入稿はできることが多いですが、印刷が少しぼやけます。`]);
+        else items.push(["ng", `解像度が約 ${Math.round(dpi)} dpi で足りません（300dpi必要）。`, `Canvaでは ${needW} × ${needH} px のカスタムサイズで作り、PNGでダウンロードしてください。`]);
+        if (hasAlpha(img)) items.push(["warn", "透明な部分があります。", "PDFに変換するときに白で塗りつぶします。透明部分に色を付けたい場合は、背景を塗ってから書き出してください。"]);
+        if (Math.abs(ratio) <= 0.005) {
+          const b = document.createElement("button"); b.className = "btn"; b.textContent = "KDP用の表紙PDFに変換してダウンロード";
+          b.onclick = async () => {
+            b.disabled = true; b.textContent = "変換中…";
+            const cv = document.createElement("canvas"); cv.width = needW; cv.height = needH;
+            const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, needW, needH);
+            x.drawImage(img, 0, 0, needW, needH);
+            download(await canvasToPdf(cv, c.fullW, c.fullH), file.name.replace(/\.[^.]+$/, "") + "_KDP表紙.pdf");
+            b.disabled = false; b.textContent = "KDP用の表紙PDFに変換してダウンロード";
+          };
+          actions.appendChild(b);
+        }
+      }
+      if (pw > ph) offerRtl(items, actions, {name: file.name, getSrc: async () => img});
+      if (!c.spineText) items.push(["warn", `本文が${state.pages}ページなので、背表紙に文字を入れられません。`, "背表紙に書名などが入っていたら消してください（入れたままだと差し戻されます）。"]);
+    }
+  }
+  $("#coverResultWrap").hidden = false;
+  showResults($("#covResults"), $("#covVerdict"), items);
+}
+
+/* 横書き（左綴じ）の表紙を、縦書き（右綴じ）用に組み替える */
+function offerRtl(items, actions, src){
+  items.push(["info", "横書き（左綴じ）の本の表紙を、縦書きの本に使いますか？",
+    "横書きの表紙は右半分が表表紙ですが、縦書き（右綴じ）の本では表表紙が左に来ます。下のボタンで表表紙と裏表紙を切り分けて、右綴じの並びに組み替えられます（判型は元の表紙から読み取り、背表紙は新しいページ数の幅で作り直します）。すでに右綴じ用に作った表紙なら、このボタンは使わないでください。"]);
+  const label = "縦書き（右綴じ）用の表紙に組み替える（Bへ）";
+  const b = document.createElement("button"); b.className = "btn"; b.textContent = label;
+  b.onclick = async () => {
+    b.disabled = true; b.textContent = "切り分けています…";
+    try { await convertToRtlCover(src); }
+    catch (e) {
+      alert(e.message === "timeout" ? "PDFの読み込みに時間がかかりすぎたため中止しました。表紙をPNGかJPG（300dpi）で書き出して、もう一度入れてください。"
+        : "表紙の組み替えに失敗しました。表紙をPNGかJPG（300dpi）で書き出して、もう一度入れてください。");
+    }
+    finally { b.disabled = false; b.textContent = label; }
+  };
+  actions.appendChild(b);
+}
+const SAMPLE = { title: "はじめての紙の本づくり", author: "山田 花子", blurb: "Kindleで出した本を" };
+async function convertToRtlCover(src){
+  const img = await src.getSrc(), pw = img.naturalWidth || img.width, ph = img.naturalHeight || img.height;
+  const trim = guessTrim(pw, ph, src.W, src.H);
+  if (!trim) { alert("表紙のサイズから、表表紙と裏表紙の境目を見つけられませんでした。裏表紙・背表紙・表表紙が横につながった表紙（KDP用の表紙）を入れてください。"); return; }
+  const notes = [];
+  if (trim !== state.trim) { state.trim = trim; notes.push(`判型を元の表紙に合わせて ${trim.replace("x", " × ")} in にしました。`); }
+  if (state.dir !== "rtl") state.dir = "rtl";
+  syncInputs(); update(); renderChecklist();
+  const c = calc(), r = splitWrapCover(img, c);
+  maker.front = r.front; maker.back = r.back;
+  // 右綴じでは裏表紙の左下にバーコードが入る。そこに文字などがあれば、空いている右下と入れ替える
+  maker.backRtl = r.back; maker.backMoved = false;
+  if (barcodeBusy(r.back, c)) {
+    const w = SAFE + 2.15;
+    if (!regionBusy(r.back, c.w - w, BLEED + c.h - SAFE - 1.3, w, 1.3)) { maker.backRtl = swapBottomCorners(r.back, c, w); maker.backMoved = true; }
+  }
+  // 書名・著者名：見本のままにしない
+  if ([SAMPLE.title, ""].includes($("#mkTitle").value.trim())) {
+    let t = "";
+    if (src.getTitle) try { t = await src.getTitle(BLEED + c.w + r.spine); } catch (e) {}
+    if (!t && conv.file && !/^貼り付けた原稿/.test(conv.file.name)) t = conv.file.name.replace(/\.[^.]+$/, "").split(/[_＿]/)[0];
+    $("#mkTitle").value = t;
+  }
+  if ($("#mkAuthor").value.trim() === SAMPLE.author) $("#mkAuthor").value = "";
+  if ($("#mkBlurb").value.startsWith(SAMPLE.blurb)) $("#mkBlurb").value = "";
+  $("#mkBackMode").value = $("#mkBlurb").value.trim() ? "new" : "orig";
+  setMode("image"); autoColor();
+  if (r.spineColor) $("#mkBg").value = r.spineColor;
+  $("#mkFrontNote").textContent = `${src.name} の右半分（表表紙）を使っています（元の表紙は約${r.pages}ページ用）。` + notes.join("") +
+    ($("#mkTitle").value ? "" : "書名・著者名は背表紙と裏表紙に使うので、下の欄に入力してください。");
+  scheduleMaker(); $("#mkCanvas").scrollIntoView({behavior:"smooth", block:"center"});
+}
+// 元の表紙の大きさに合う判型を探す（PDFは実寸、画像はKDPの決まりの300dpiに近いもの）。同じくらいなら、いまの判型を優先
+function guessTrim(pw, ph, W, H){
+  const fit = t => {
+    const dpi = H ? pw / W : ph / (t[2] + BLEED*2), spine = pw / dpi - (t[1] + BLEED) * 2;
+    if (H ? Math.abs(H - (t[2] + BLEED*2)) > 0.03 : dpi < 150 || dpi > 1300) return null;
+    return spine >= -0.06 && spine <= 3 ? Math.abs(Math.log(dpi / 300)) + (spine < 0.04 || spine > 1.6 ? 1 : 0) : null;
+  };
+  const best = TRIMS.map(t => [t[0], fit(t)]).filter(t => t[1] !== null)
+    .map(([k, v]) => [k, k === state.trim ? v - 0.02 : v]).sort((a, b) => a[1] - b[1])[0];
+  return best ? best[0] : null;
+}
+// 元の表紙は左綴じ（左＝裏表紙・右＝表表紙）とみなして切り分ける
+function splitWrapCover(src, c){
+  const pw = src.naturalWidth || src.width, ph = src.naturalHeight || src.height;
+  const dpi = ph / (c.h + BLEED*2), sp = Math.max(0, pw / dpi - (c.w + BLEED) * 2);
+  const P = v => Math.round(v * dpi);
+  const panel = (sx, bleedSide) => { // 仕上がり部分を切り出し、外側の塗り足しは鏡像で補う
+    const tw = P(c.w), bw = P(BLEED), cv = document.createElement("canvas");
+    cv.width = tw + bw; cv.height = ph;
+    const x = cv.getContext("2d"), ox = bleedSide === "left" ? bw : 0;
+    x.drawImage(src, sx, 0, tw, ph, ox, 0, tw, ph);
+    x.save();
+    if (bleedSide === "left") { x.translate(bw, 0); x.scale(-1, 1); x.drawImage(src, sx, 0, bw, ph, 0, 0, bw, ph); }
+    else { x.translate(tw + bw, 0); x.scale(-1, 1); x.drawImage(src, sx + tw - bw, 0, bw, ph, 0, 0, bw, ph); }
+    x.restore(); return cv;
+  };
+  let spineColor = null;
+  if (P(sp) >= 6) {
+    const s = document.createElement("canvas"); s.width = 8; s.height = 64;
+    const x = s.getContext("2d"), x0 = P(BLEED + c.w) + P(sp) * 0.2;
+    x.drawImage(src, x0, 0, P(sp) * 0.6, ph, 0, 0, 8, 64);
+    const d = x.getImageData(0, 0, 8, 64).data; let r = 0, g = 0, bl = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i+1]; bl += d[i+2]; }
+    const n = d.length / 4; spineColor = "#" + [r, g, bl].map(v => Math.round(v / n).toString(16).padStart(2, "0")).join("");
+  }
+  return { front: panel(P(BLEED + c.w + sp), "left"), back: panel(P(BLEED), "right"), spineColor, spine: sp,
+    pages: Math.max(0, Math.round(sp / PAPERS[state.paper].m)) };
+}
+// 裏表紙の画像（左端が仕上がり線・右に塗り足し）の一部に、地の色と違う点（文字や絵）があるか。位置はインチ
+function regionBusy(img, x0, y0, w, h){
+  const d0 = img.height / (calc().h + BLEED*2), s = document.createElement("canvas"); s.width = 400; s.height = Math.round(400 * h / w);
+  const x = s.getContext("2d");
+  x.drawImage(img, x0 * d0, y0 * d0, w * d0, h * d0, 0, 0, s.width, s.height);
+  const d = x.getImageData(0, 0, s.width, s.height).data, L = [];
+  for (let i = 0; i < d.length; i += 4) L.push(0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2]);
+  const med = [...L].sort((a, b) => a - b)[L.length >> 1];
+  return L.filter(l => Math.abs(l - med) > 40).length / L.length > 0.002;
+}
+// バーコードの位置（右綴じは左下・左綴じは右下）
+const barcodeBusy = (img, c) => regionBusy(img, c.rtl ? SAFE : c.w - SAFE - 2, BLEED + c.h - SAFE - 1.2, 2, 1.2);
+// 裏表紙の左下の文字などを、左右対称の位置（右下）へ移す。元の場所には移し先の地（空いている部分）を写して消す
+function swapBottomCorners(img, c, w){
+  const d0 = img.height / (c.h + BLEED*2), cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
+  const x = cv.getContext("2d"); x.drawImage(img, 0, 0);
+  const y0 = Math.round((BLEED + c.h - SAFE - 1.3) * d0), hh = img.height - y0, ww = Math.round(w * d0), trimR = Math.round(c.w * d0);
+  // 地の色と違う点の範囲（文字のかたまり）を求める
+  const d = x.getImageData(0, y0, ww, hh).data, L = new Float32Array(ww * hh);
+  for (let i = 0; i < L.length; i++) L[i] = 0.299*d[i*4] + 0.587*d[i*4+1] + 0.114*d[i*4+2];
+  const med = Array.from(L.filter((_, i) => i % 7 === 0)).sort((a, b) => a - b)[Math.floor(L.length / 14)];
+  let bx0 = ww, by0 = hh, bx1 = -1, by1 = -1;
+  for (let yy = 0; yy < hh; yy++) for (let xx = 0; xx < ww; xx++) if (Math.abs(L[yy*ww + xx] - med) > 40) {
+    if (xx < bx0) bx0 = xx; if (xx > bx1) bx1 = xx; if (yy < by0) by0 = yy; if (yy > by1) by1 = yy;
+  }
+  if (bx1 < 0) return cv;
+  const pad = Math.round(0.04 * d0);
+  bx0 = Math.max(0, bx0 - pad); by0 = Math.max(0, by0 - pad); bx1 = Math.min(ww - 1, bx1 + pad); by1 = Math.min(hh - 1, by1 + pad);
+  const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1, sy = y0 + by0, dx = trimR - bx0 - bw; // 仕上がり線からの距離を左右で同じにする
+  x.drawImage(img, dx, sy, bw, bh, bx0, sy, bw, bh);
+  x.drawImage(img, bx0, sy, bw, bh, dx, sy, bw, bh);
+  return cv;
+}
+
+/* ---------- STEP 3-B: 表紙メーカー ---------- */
+const maker = { front:null, back:null, backRtl:null, backMoved:false, photo:null, sample:null, timer:0 };
+const FONTS = { mincho:'"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif', gothic:'"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif' };
+
+function sampleFront(){
+  if (maker.sample) return maker.sample;
+  const cv = document.createElement("canvas"); cv.width = 1600; cv.height = 2560;
+  const x = cv.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, 2560); g.addColorStop(0, "#2a4672"); g.addColorStop(1, "#16243d");
+  x.fillStyle = g; x.fillRect(0, 0, 1600, 2560);
+  x.strokeStyle = "rgba(255,255,255,.25)"; x.lineWidth = 6; x.strokeRect(120, 120, 1360, 2320);
+  x.fillStyle = "#f3efe4"; x.textAlign = "center";
+  x.font = `800 150px ${FONTS.mincho}`; x.fillText("はじめての", 800, 900); x.fillText("紙の本づくり", 800, 1080);
+  x.font = `500 64px ${FONTS.gothic}`; x.fillText("見本の表紙（画像を選ぶと置き換わります）", 800, 1300);
+  x.font = `600 80px ${FONTS.mincho}`; x.fillText("山田 花子", 800, 2250);
+  maker.sample = cv; return cv;
+}
+function scheduleMaker(){ clearTimeout(maker.timer); maker.timer = setTimeout(renderPreview, 120); }
+["#mkBackMode","#mkTitle","#mkSub","#mkTpl","#mkTdir","#mkAccent","#mkAuthor","#mkBlurb","#mkBg","#mkFont","#mkNum","#mkGuides"].forEach(s => $(s).addEventListener("input", scheduleMaker));
+const mkMode = () => document.querySelector("input[name=mkMode]:checked").value;
+function setMode(m){
+  document.querySelectorAll("input[name=mkMode]").forEach(r => r.checked = r.value === m);
+  $("#mkImgBox").hidden = m !== "image"; $("#mkDesignBox").hidden = m !== "design";
+  $("#mkBackBox").hidden = m !== "image" || !maker.back;
+  scheduleMaker();
+}
+document.querySelectorAll("input[name=mkMode]").forEach(r => r.addEventListener("change", () => setMode(mkMode())));
+$("#mkPhoto").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) { maker.photo = null; scheduleMaker(); return; }
+  try { maker.photo = await loadImage(f); $("#mkPhotoNote").textContent = `${f.name}（${maker.photo.naturalWidth} × ${maker.photo.naturalHeight} px）`; autoColor(); }
+  catch (err) { maker.photo = null; $("#mkPhotoNote").textContent = "画像を開けませんでした。PNGかJPGを選んでください。"; }
+  scheduleMaker();
+});
+$("#mkFront").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  maker.back = maker.backRtl = null; maker.backMoved = false; $("#mkBackBox").hidden = true;
+  try { maker.front = await loadImage(f); $("#mkFrontNote").textContent = `${f.name}（${maker.front.naturalWidth} × ${maker.front.naturalHeight} px）`; autoColor(); }
+  catch (err) { $("#mkFrontNote").textContent = "画像を開けませんでした。PNGかJPGを選んでください。"; }
+  scheduleMaker();
+});
+function autoColor(){
+  const img = mkMode() === "design" ? maker.photo : maker.front || sampleFront();
+  if (!img) return;
+  const m = edgeColor(img).match(/\d+/g).map(Number);
+  $("#mkBg").value = "#" + m.map(v => v.toString(16).padStart(2, "0")).join("");
+  scheduleMaker();
+}
+$("#mkAuto").addEventListener("click", autoColor);
+function textColorOn(hex){
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return (0.299*r + 0.587*g + 0.114*b) > 150 ? "#1b1b1b" : "#f7f5ef";
+}
+function wrapText(x, text, maxW){
+  const lines = []; let cur = "";
+  for (const para of text.split(/\n/)) {
+    cur = "";
+    for (const ch of para) {
+      if (x.measureText(cur + ch).width > maxW && cur) {
+        if (/^[、。，．）」』！？・ー]/.test(ch)) { cur += ch; lines.push(cur); cur = ""; continue; } // 行頭禁則
+        lines.push(cur); cur = ch;
+      } else cur += ch;
+    }
+    lines.push(cur);
+  }
+  return lines;
+}
+/* 縦書きの1文字：長音・括弧・英数字は90度回転、句読点は右上、小書きの仮名は少し右上に寄せる */
+const V_ROT = /[ー－―…‥〜~（）「」『』【】［］＜＞：；＝｛｝]/;
+const V_PUNCT = /[、。，．]/, V_SMALL = /[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/;
+function drawVChar(x, ch, cx, y, fs){
+  x.save();
+  if (V_PUNCT.test(ch)) x.translate(cx + fs*0.6, y - fs*0.6);
+  else if (V_SMALL.test(ch)) x.translate(cx + fs*0.1, y - fs*0.1);
+  else x.translate(cx, y);
+  if (V_ROT.test(ch)) x.rotate(Math.PI/2);
+  x.fillText(ch, 0, 0); x.restore();
+}
+/* 縦書きの単位：英字・記号・3桁以上の数字は全角にして1文字ずつ立てて並べる。2桁までの数字だけ縦中横 */
+const V_TCY = /^[0-9]{1,2}$/, V_HANG = /^[、。，．）」』！？]$/;
+const toFull = ch => ch === " " ? " " : String.fromCharCode(ch.charCodeAt(0) + 0xFEE0);
+/* 数字の漢数字化。kanji-digit は1字ずつ（二〇二六）、kanji は位取り（二千二十六）。0始まり・9桁以上は1字ずつ */
+const KD = "〇一二三四五六七八九";
+function kanjiPos(s){
+  const four = t => [...t].map((d, i) => {
+    const u = t.length - 1 - i;
+    return +d ? (+d === 1 && u ? "" : KD[+d]) + ["", "十", "百", "千"][u] : "";
+  }).join("");
+  if (s.length > 4) { const lo = four(s.slice(-4)); return four(s.slice(0, -4)) + "万" + lo; }
+  return four(s) || "〇";
+}
+function convertNums(text, mode){
+  if (mode === "arabic") return text;
+  const half = t => t.replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+  const each = t => [...t].map(d => KD[+d]).join("");
+  return text.replace(/([0-9０-９]+)(?:[.．]([0-9０-９]+))?/g, (m, a, b) => {
+    const s = half(a);
+    const int = (mode === "kanji-digit" || s.length > 8 || (s.length > 1 && s[0] === "0")) ? each(s) : kanjiPos(s);
+    return b ? int + "・" + each(half(b)) : int; // 小数は「三・一四」
+  });
+}
+function vTokens(text){
+  text = convertNums(text, $("#mkNum").value);
+  const out = [];
+  for (const t of text.match(/[\x21-\x7E]+|\n|[\s\S]/gu) || []) {
+    if (V_TCY.test(t) || !/^[\x21-\x7E]+$/.test(t)) out.push(t);
+    else for (const ch of t) out.push(toFull(ch));
+  }
+  return out;
+}
+function vTokH(x, t, fs, lead){
+  if (t === " " || t === "　") return fs * 0.5;
+  return fs * lead;
+}
+function drawVTok(x, t, cx, y, h, fs){
+  const cy = y + h / 2;
+  if (t === " " || t === "　") return;
+  if (V_TCY.test(t)) { // 縦中横
+    const w = x.measureText(t).width, s = Math.min(1, fs * 0.95 / w);
+    x.save(); x.translate(cx, cy); x.scale(s, 1); x.fillText(t, 0, 0); x.restore(); return;
+  }
+  drawVChar(x, t, cx, cy, fs);
+}
+/* 1行（列）に収まるだけ縦に流し込み、次のトークン位置を返す。行頭禁則の記号は1つだけぶら下げる */
+function flowColumn(x, toks, i, cx, top, bottom, fs, lead){
+  let y = top;
+  while (i < toks.length && toks[i] !== "\n") {
+    const h = vTokH(x, toks[i], fs, lead);
+    if (y + h > bottom && y > top && !(V_HANG.test(toks[i]) && y <= bottom)) break;
+    drawVTok(x, toks[i], cx, y, h, fs); y += h; i++;
+  }
+  if (toks[i] === "\n") i++;
+  return i;
+}
+function drawVertical(x, text, cx, top, bottom, size){
+  const toks = vTokens(text);
+  let fs = size;
+  x.textAlign = "center"; x.textBaseline = "middle";
+  const total = () => toks.reduce((s, t) => s + vTokH(x, t, fs, 1.04), 0);
+  do { x.font = `700 ${fs}px ${x._family}`; } while (total() > bottom - top && --fs > 6);
+  flowColumn(x, toks, 0, cx, top, bottom + fs, fs, 1.04);
+  return fs;
+}
+/* 右綴じの裏表紙：右端に書名・著者名、その左へ紹介文を縦書きで。左下のバーコードは避ける */
+function drawBackVertical(x, P, c, g, o){
+  const top = P(BLEED + SAFE + 0.3), bottom = P(BLEED + c.h - SAFE - 0.1);
+  const barRight = g.barX + P(2) + P(0.15);
+  x.textAlign = "center"; x.textBaseline = "middle";
+  let cx = o.right;
+
+  // 書名（太字）と著者名を右端の1〜2行に
+  const tSize = P(0.24), aSize = P(0.14);
+  const aToks = vTokens(o.author);
+  x.font = `500 ${aSize}px ${x._family}`;
+  const aNeed = aToks.reduce((s, t) => s + vTokH(x, t, aSize, 1.04), 0);
+  // 書名は右端から。最後の行の下に著者名が入らなければ、著者名は次の行の下に置く
+  x.font = `700 ${tSize}px ${x._family}`;
+  const tToks = vTokens(o.title);
+  let i = 0, lastEnd = top;
+  while (i < tToks.length) {
+    cx -= tSize / 2;
+    const start = i;
+    i = flowColumn(x, tToks, i, cx, top, bottom, tSize, 1.04);
+    lastEnd = top + tToks.slice(start, i).reduce((s, t) => s + vTokH(x, t, tSize, 1.04), 0);
+    cx -= tSize * 0.75;
+    if (i === start) break;
+  }
+  if (aToks.length) {
+    let ax = cx + tSize * 0.75 + tSize / 2;
+    if (lastEnd + aNeed + P(0.3) > bottom) { cx -= aSize / 2; ax = cx; cx -= aSize * 0.75; }
+    x.font = `500 ${aSize}px ${x._family}`;
+    flowColumn(x, aToks, 0, ax, bottom - aNeed, bottom + aSize, aSize, 1.04);
+  }
+
+  // 区切り線
+  cx -= P(0.12);
+  x.fillRect(cx, top, Math.max(1, P(0.015)), P(0.5));
+  cx -= P(0.2);
+
+  // 紹介文：行ごとに、バーコードの真上に来る行は短くする
+  const bSize = P(0.135), pitch = bSize * 1.8;
+  x.font = `400 ${bSize}px ${x._family}`;
+  const toks = vTokens(o.blurb.replace(/\r/g, ""));
+  i = 0;
+  while (i < toks.length) {
+    const colX = cx - bSize / 2;
+    if (colX - bSize / 2 < o.left) return true;
+    const colBottom = colX - bSize / 2 < barRight ? o.barTop : bottom;
+    i = flowColumn(x, toks, i, colX, top, colBottom, bSize, 1.05);
+    cx -= pitch;
+  }
+  return false;
+}
+/* 表表紙を文字で組む。書名は安全範囲に収まるまで文字を小さくする */
+const measureCtx = document.createElement("canvas").getContext("2d");
+/* 書名用の折り返し：単語（数字・英単語のまとまり）の途中では切らない */
+function wrapWords(x, text, maxW){
+  const segs = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter("ja", {granularity:"word"}).segment(text)].map(s => s.segment) : [...text];
+  const lines = []; let cur = "";
+  for (const sg of segs) {
+    if (cur && x.measureText(cur + sg).width > maxW && !/^[、。，．）」』！？・ー〜～\s]/.test(sg)) {
+      lines.push(cur.trim()); cur = sg.trimStart();
+      if (x.measureText(cur).width > maxW) { const w = wrapText(x, cur, maxW); lines.push(...w.slice(0, -1)); cur = w.at(-1); }
+    } else cur += sg;
+  }
+  if (cur.trim()) lines.push(cur.trim());
+  return lines;
+}
+function vColumns(toks, fs, top, bottom){ // 縦書きで何列になるか（各列の開始・終了トークン位置）
+  const cols = []; let i = 0;
+  while (i < toks.length) { const j = flowColumn(measureCtx, toks, i, 0, top, bottom, fs, 1.04); if (j === i) break; cols.push([i, j]); i = j; }
+  return cols;
+}
+function drawFrontDesign(x, P, c, g, bg, warns){
+  const tpl = $("#mkTpl").value, accent = $("#mkAccent").value;
+  const vert = $("#mkTdir").value === "v" || ($("#mkTdir").value === "auto" && c.rtl);
+  const title = $("#mkTitle").value.trim(), sub = $("#mkSub").value.trim(), author = $("#mkAuthor").value.trim();
+  const fam = x._family, fg = textColorOn(bg), rule = Math.max(1, P(0.015));
+  const L = g.front[0] + P(SAFE + 0.2), R = g.front[1] - P(SAFE + 0.2), T = P(BLEED + SAFE + 0.25), B = P(BLEED + c.h - SAFE - 0.25);
+  const W = R - L, cx = (L + R) / 2;
+  let tColor = fg;
+
+  if (tpl === "frame") {
+    x.save(); x.strokeStyle = accent; x.lineWidth = Math.max(1, P(0.02));
+    x.strokeRect(L - P(0.08), T - P(0.08), W + P(0.16), B - T + P(0.16));
+    x.lineWidth = Math.max(1, P(0.008)); x.strokeRect(L - P(0.02), T - P(0.02), W + P(0.04), B - T + P(0.04)); x.restore();
+  }
+  x.textAlign = "center"; x.textBaseline = "middle";
+  if (!vert) {
+    // 横書き：書名を中央より少し上に、その下にサブタイトル、著者名は下端
+    let fs = P(Math.min(0.62, c.w * 0.1)), lines;
+    const maxH = (B - T) * 0.42;
+    for (;;) { x.font = `800 ${fs}px ${fam}`; lines = wrapWords(x, title, W * 0.9); if ((lines.length <= 3 && lines.length * fs * 1.3 <= maxH) || fs < P(0.16)) break; fs *= 0.93; }
+    const blockH = lines.length * fs * 1.3, top = T + (B - T) * 0.4 - blockH / 2;
+    if (tpl === "band") { // 帯は塗り足しまで伸ばす
+      x.fillStyle = accent; x.fillRect(g.frontArea[0], top - fs * 0.6, g.frontArea[1] - g.frontArea[0], blockH + fs * 1.1);
+      tColor = textColorOn(accent);
+    }
+    x.fillStyle = tColor; x.font = `800 ${fs}px ${fam}`;
+    lines.forEach((ln, k) => x.fillText(ln, cx, top + fs * 1.3 * (k + 0.5)));
+    let y = top + blockH + fs * (tpl === "band" ? 1.1 : 0.5);
+    if (tpl !== "band") { x.fillStyle = accent; x.fillRect(cx - P(0.4), y, P(0.8), rule); }
+    x.fillStyle = fg;
+    if (sub) {
+      let ss = Math.min(P(0.2), fs * 0.42), sl;
+      for (;;) { x.font = `500 ${ss}px ${fam}`; sl = wrapWords(x, sub, W * 0.9); if (sl.length <= 3 || ss < P(0.09)) break; ss *= 0.92; }
+      y += ss * 1.2;
+      sl.slice(0, 3).forEach(ln => { x.fillText(ln, cx, y); y += ss * 1.55; });
+    }
+    if (author) {
+      let as = P(0.2); x.font = `600 ${as}px ${fam}`;
+      while (x.measureText(author).width > W && as > P(0.08)) { as *= 0.92; x.font = `600 ${as}px ${fam}`; }
+      x.fillText(author, cx, B - as * 0.5 - P(0.1));
+    }
+    if (fs < P(0.2)) warns.push(["warn", "書名が長いため、表表紙の書名がかなり小さくなっています。", "書名の一部をサブタイトルに移すと、大きく見せられます。"]);
+  } else {
+    // 縦書き：書名は中央に縦組み（右から左へ列が進む）、その左にサブタイトル、著者名は左下
+    const tTop = T + P(0.1), tBottom = B - P(0.2), tToks = vTokens(title);
+    let fs = P(Math.min(0.62, c.w * 0.1)), cols;
+    for (;;) { cols = vColumns(tToks, fs, tTop, tBottom); if ((cols.length <= 3 && cols.length * fs * 1.35 <= W * 0.55) || fs < P(0.16)) break; fs *= 0.93; }
+    const tPitch = fs * 1.35, sToks = sub ? vTokens(sub) : [];
+    let ss = Math.min(P(0.19), fs * 0.42), sCols = [];
+    if (sub) for (;;) { sCols = vColumns(sToks, ss, tTop + fs, tBottom); if (sCols.length <= 2 || ss < P(0.09)) break; ss *= 0.92; }
+    const sPitch = ss * 1.6, gap = P(0.25);
+    const groupW = cols.length * tPitch + (sub ? gap + sCols.length * sPitch : 0);
+    const right = cx + groupW / 2;
+    let colX = right - tPitch / 2;
+    if (tpl === "band") {
+      x.fillStyle = accent; x.fillRect(right - cols.length * tPitch - fs * 0.3, 0, cols.length * tPitch + fs * 0.6, P(c.fullH));
+      tColor = textColorOn(accent);
+    }
+    x.fillStyle = tColor; x.font = `800 ${fs}px ${fam}`;
+    for (const [i] of cols) { flowColumn(x, tToks, i, colX, tTop, tBottom, fs, 1.04); colX -= tPitch; }
+    x.fillStyle = fg;
+    let leftEdge = right - cols.length * tPitch;
+    if (sub) {
+      let sx = leftEdge - gap - sPitch / 2;
+      if (tpl !== "band") { x.fillStyle = accent; x.fillRect(leftEdge - gap / 2, tTop + fs, rule, P(0.4)); x.fillStyle = fg; }
+      x.font = `500 ${ss}px ${fam}`;
+      for (const [i] of sCols) { flowColumn(x, sToks, i, sx, tTop + fs + P(0.5), tBottom, ss, 1.04); sx -= sPitch; }
+      leftEdge -= gap + sCols.length * sPitch;
+    }
+    if (author) {
+      const aToks = vTokens(author);
+      const as = Math.min(P(0.2), (B - T) * 0.35 / aToks.length / 1.04);
+      x.font = `600 ${as}px ${fam}`;
+      const ax = Math.max(L + as / 2, Math.min(leftEdge - as, L + P(0.35)));
+      flowColumn(x, aToks, 0, ax, B - as * 1.04 * aToks.length, B + as, as, 1.04);
+    }
+    if (fs < P(0.2)) warns.push(["warn", "書名が長いため、表表紙の書名がかなり小さくなっています。", "書名の一部をサブタイトルに移すと、大きく見せられます。"]);
+    return;
+  }
+}
+function drawCover(x, dpi, guides){
+  const c = calc(), P = v => v * dpi;
+  const Wf = P(c.fullW), Hf = P(c.fullH);
+  const g = geom(c, P), spX0 = g.spX0, spX1 = g.spX1;
+  const bg = $("#mkBg").value, fg = textColorOn(bg);
+  x._family = FONTS[$("#mkFont").value];
+  x.fillStyle = bg; x.fillRect(0, 0, Wf, Hf);
+
+  // 表表紙：塗り足し込みの領域に「はみ出し気味に」敷く（縦横比を保つ）
+  const fx0 = g.frontArea[0], fw = g.frontArea[1] - fx0, fh = Hf;
+  const coverImg = img => {
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, s = Math.max(fw / iw, fh / ih);
+    x.save(); x.beginPath(); x.rect(fx0, 0, fw, fh); x.clip();
+    x.drawImage(img, fx0 + (fw - iw*s)/2, (fh - ih*s)/2, iw*s, ih*s); x.restore();
+  };
+  const frontWarns = [];
+  if (mkMode() === "design") {
+    if (maker.photo) { // 写真の上に地の色を半透明で重ね、文字を読みやすくする
+      coverImg(maker.photo);
+      x.save(); x.globalAlpha = 0.5; x.fillStyle = bg; x.fillRect(fx0, 0, fw, fh); x.restore();
+    }
+    drawFrontDesign(x, P, c, g, bg, frontWarns);
+  } else coverImg(maker.front || sampleFront());
+
+  // 裏表紙
+  const m = P(SAFE + 0.25), left = g.back[0] + m, right = g.back[1] - m;
+  const title = $("#mkTitle").value.trim(), author = $("#mkAuthor").value.trim();
+  const barTop = P(BLEED + c.h - SAFE - 1.2) - P(0.2);
+  let clipped = false;
+  x.fillStyle = fg;
+  const origBack = mkMode() === "image" && maker.back && $("#mkBackMode").value === "orig";
+  if (origBack) {
+    const bx0 = c.rtl ? spX1 : 0, bw = (c.rtl ? Wf : spX0) - bx0, ib = c.rtl ? maker.backRtl : maker.back, s = Math.max(bw / ib.width, Hf / ib.height);
+    x.save(); x.beginPath(); x.rect(bx0, 0, bw, Hf); x.clip();
+    // 画像は「仕上がり＋右側の塗り足し」なので、仕上がり線の位置に合わせて置く
+    x.drawImage(ib, c.rtl ? bx0 : P(BLEED), (Hf - ib.height*s)/2, ib.width*s, ib.height*s);
+    x.restore();
+  } else if (c.rtl) clipped = drawBackVertical(x, P, c, g, {left, right, title, author, blurb: $("#mkBlurb").value.trim(), barTop});
+  else {
+  let y = P(BLEED + SAFE + 0.35);
+  x.textAlign = "left"; x.textBaseline = "alphabetic";
+  const tSize = P(0.24);
+  x.font = `700 ${tSize}px ${x._family}`;
+  for (const ln of wrapText(x, title, right - left)) { y += tSize*1.2; x.fillText(ln, left, y); }
+  y += tSize * 0.6;
+  x.fillRect(left, y, P(0.5), Math.max(1, P(0.015)));
+  y += tSize * 0.5;
+  const bSize = P(0.135);
+  x.font = `400 ${bSize}px ${x._family}`;
+  for (const ln of wrapText(x, $("#mkBlurb").value.trim(), right - left)) {
+    if (y + bSize*1.8 > barTop) { clipped = true; break; }
+    y += bSize * 1.8; x.fillText(ln, left, y);
+  }
+  if (author) { // バーコードと反対側の下端に置く
+    x.font = `500 ${P(0.13)}px ${x._family}`;
+    x.textAlign = c.rtl ? "right" : "left";
+    x.fillText(author, c.rtl ? right : left, P(BLEED + c.h - SAFE - 0.1));
+    x.textAlign = "left";
+  }
+  }
+
+  // 背表紙
+  const spW = spX1 - spX0, warns = [];
+  if (c.spineText) {
+    const inner = spW - P(SPINE_SAFE)*2;
+    if (inner < P(0.08)) warns.push(["warn", "背表紙が細いため、背の文字は入れていません。", ""]);
+    else {
+      x.fillStyle = fg;
+      const size = Math.min(inner * 0.82, P(0.2));
+      const top = P(BLEED + SAFE + 0.1), bottom = P(BLEED + c.h - SAFE - 0.1);
+      const split = top + (bottom - top) * 0.7;
+      const fsT = drawVertical(x, title, (spX0 + spX1)/2, top, split - P(0.15), size);
+      if (author) drawVertical(x, author, (spX0 + spX1)/2, split, bottom, Math.min(size*0.8, fsT));
+      if (size < P(0.07)) warns.push(["warn", "背表紙の文字がかなり小さくなります（約" + Math.round(size/dpi*72) + "pt）。", "書名を短くするか、背は著者名だけにするのも一つの方法です。"]);
+    }
+  } else warns.push(["info", `本文が${state.pages}ページ（80ページ未満）なので、背表紙には文字を入れていません（KDPの決まり）。`, ""]);
+  warns.push(...frontWarns);
+  if (origBack) {
+    if (barcodeBusy(c.rtl ? maker.backRtl : maker.back, c)) warns.push(["warn", "元の裏表紙の" + (c.rtl ? "左下" : "右下") + "（バーコードが印刷される位置）に文字や絵があり、バーコードで隠れます。", "「裏表紙：作り直す」を選ぶと、バーコードを避けて作り直せます。"]);
+    else if (c.rtl && maker.backMoved) warns.push(["info", "元の裏表紙の左下にあった文字を、バーコードと重ならないよう右下へ移しました。", "プレビューで位置を確認してください。"]);
+  }
+  if (mkMode() === "image" || c.spineText) {
+    if (title === SAMPLE.title || author === SAMPLE.author) warns.push(["warn", "書名か著者名が見本のままです。", "背表紙・裏表紙に入るので、ご自分の本の書名・著者名に書き換えてください。"]);
+    else if (c.spineText && !title) warns.push(["warn", "書名が空なので、背表紙に書名が入りません。", "書名を入力してください。"]);
+  }
+  if (!origBack && $("#mkBlurb").value.startsWith(SAMPLE.blurb)) warns.push(["warn", "裏表紙の紹介文が見本のままです。", "ご自分の本の紹介文に書き換えてください。"]);
+  if (clipped) warns.push(["warn", "紹介文が長いため、入りきらない部分を省きました。", "バーコードの上までに収まるよう、紹介文を短くしてください。"]);
+
+  if (guides) {
+    x.save(); x.lineWidth = Math.max(1, dpi/60); x.setLineDash([dpi/12, dpi/18]);
+    x.strokeStyle = "#e0453a"; x.strokeRect(P(BLEED), P(BLEED), Wf - P(BLEED*2), Hf - P(BLEED*2));
+    x.beginPath(); x.moveTo(spX0, 0); x.lineTo(spX0, Hf); x.moveTo(spX1, 0); x.lineTo(spX1, Hf); x.stroke();
+    x.strokeStyle = "#2fa866";
+    x.strokeRect(g.back[0] + P(SAFE), P(BLEED + SAFE), P(c.w - SAFE*2), P(c.h - SAFE*2));
+    x.strokeRect(g.front[0] + P(SAFE), P(BLEED + SAFE), P(c.w - SAFE*2), P(c.h - SAFE*2));
+    x.setLineDash([]); x.fillStyle = "rgba(255,255,255,.85)"; x.strokeStyle = "#d39a2c";
+    const bx = g.barX, by = P(BLEED + c.h - SAFE - 1.2);
+    x.fillRect(bx, by, P(2), P(1.2)); x.strokeRect(bx, by, P(2), P(1.2));
+    x.fillStyle = "#8a6312"; x.font = `500 ${P(0.13)}px ${FONTS.gothic}`; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText("バーコード（自動で印刷）", bx + P(1), by + P(0.6));
+    x.restore();
+  }
+  return warns;
+}
+function renderPreview(){
+  if ($("#step3").hidden) return;
+  const c = calc(), cv = $("#mkCanvas");
+  const dpi = Math.min(1200 / c.fullW, 90);
+  cv.width = Math.round(c.fullW * dpi); cv.height = Math.round(c.fullH * dpi);
+  const warns = drawCover(cv.getContext("2d"), dpi, $("#mkGuides").checked);
+  if (mkMode() === "image" && maker.front) {
+    const needW = Math.round((c.w + BLEED) * DPI), needH = Math.round((c.h + BLEED*2) * DPI);
+    const fw = maker.front.naturalWidth || maker.front.width, fh = maker.front.naturalHeight || maker.front.height;
+    const r = (fw/fh) / ((c.w + BLEED)/(c.h + BLEED*2)) - 1;
+    if (Math.abs(r) > 0.03) warns.unshift(["warn", `表表紙の画像の縦横比が判型と${(r*100).toFixed(0)}%違うため、${r > 0 ? "左右" : "上下"}が少し切れます。`, "大事な文字が切れていないかプレビューで確認してください。"]);
+    if (fw < needW * 0.85 || fh < needH * 0.85) warns.unshift(["warn", `表表紙の画像が小さめです（${fw} × ${fh} px、推奨 ${needW} × ${needH} px 以上）。`, "印刷が少しぼやける可能性があります。大きいサイズの元画像があれば、そちらを使ってください。"]);
+  }
+  $("#mkWarn").innerHTML = warns.map(w => resItem(...w)).join("");
+}
+$("#mkPdf").addEventListener("click", async () => {
+  const btn = $("#mkPdf"), st = $("#mkStatus"), c = calc();
+  btn.disabled = true; st.textContent = "300dpiで作成しています…（数秒かかります）";
+  try {
+    const fam = FONTS[$("#mkFont").value].split(",")[0];
+    try { await Promise.all([document.fonts.load(`700 40px ${fam}`, "あ"), document.fonts.load(`400 40px ${fam}`, "あ")]); } catch (e) {}
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(c.fullW * DPI); cv.height = Math.round(c.fullH * DPI);
+    drawCover(cv.getContext("2d"), DPI, false);
+    const name = ($("#mkTitle").value.trim() || "表紙").replace(/[\\/:*?"<>|]/g, "");
+    download(await canvasToPdf(cv, c.fullW, c.fullH), `${name}_KDP表紙_${state.pages}p.pdf`);
+    st.textContent = `作成しました（${f3(c.fullW)} × ${f3(c.fullH)} in ／ ${state.pages}ページ用）。ダウンロードしたPDFを開いて、文字の欠けがないか確認してください。`;
+  } catch (e) { st.textContent = "作成に失敗しました。ブラウザ（Chrome推奨）を最新にして、もう一度お試しください。"; }
+  btn.disabled = false;
+});
+
+/* 表紙ガイド画像 */
+$("#btnGuide").addEventListener("click", async () => {
+  const c = calc(), cv = document.createElement("canvas"), P = v => Math.round(v * DPI);
+  cv.width = P(c.fullW); cv.height = P(c.fullH);
+  const x = cv.getContext("2d");
+  x.fillStyle = "#ffd9d6"; x.fillRect(0, 0, cv.width, cv.height);
+  const g = geom(c, P), sp0 = g.spX0, sp1 = g.spX1, bk = g.back[0], fr = g.front[0];
+  x.fillStyle = "#eaf0fb"; x.fillRect(bk, P(BLEED), P(c.w), P(c.h));
+  x.fillStyle = "#e8f6ec"; x.fillRect(fr, P(BLEED), P(c.w), P(c.h));
+  x.fillStyle = "#fff3c8"; x.fillRect(sp0, P(BLEED), sp1 - sp0, P(c.h));
+  x.lineWidth = 4; x.setLineDash([24, 16]); x.strokeStyle = "#1f8f4e";
+  x.strokeRect(bk + P(SAFE), P(BLEED + SAFE), P(c.w - SAFE*2), P(c.h - SAFE*2));
+  x.strokeRect(fr + P(SAFE), P(BLEED + SAFE), P(c.w - SAFE*2), P(c.h - SAFE*2));
+  if (c.spineText && sp1 - sp0 > P(SPINE_SAFE*2)) x.strokeRect(sp0 + P(SPINE_SAFE), P(BLEED + SAFE), sp1 - sp0 - P(SPINE_SAFE*2), P(c.h - SAFE*2));
+  x.setLineDash([]); x.strokeStyle = "#d0342a";
+  x.strokeRect(P(BLEED), P(BLEED), cv.width - P(BLEED*2), cv.height - P(BLEED*2));
+  x.beginPath(); x.moveTo(sp0, 0); x.lineTo(sp0, cv.height); x.moveTo(sp1, 0); x.lineTo(sp1, cv.height); x.stroke();
+  const bx = g.barX, by = P(BLEED + c.h - SAFE - 1.2);
+  x.fillStyle = "#ffffff"; x.fillRect(bx, by, P(2), P(1.2)); x.strokeStyle = "#c58a17"; x.strokeRect(bx, by, P(2), P(1.2));
+  x.fillStyle = "#333"; x.textAlign = "center"; x.textBaseline = "middle";
+  const ft = s => `500 ${s}px ${FONTS.gothic}`;
+  x.font = ft(46);
+  x.fillText("バーコード位置（何も置かない）", bx + P(1), by + P(0.6));
+  x.font = `700 90px ${FONTS.gothic}`;
+  x.fillText("裏表紙", bk + P(c.w/2), P(BLEED + c.h/2) - 60);
+  x.fillText("表表紙", fr + P(c.w/2), P(BLEED + c.h/2) - 60);
+  x.font = ft(44);
+  x.fillText(`${c.w} × ${c.h} in`, bk + P(c.w/2), P(BLEED + c.h/2) + 30);
+  x.fillText(`${c.w} × ${c.h} in`, fr + P(c.w/2), P(BLEED + c.h/2) + 30);
+  x.fillText("緑の点線の内側に、文字や顔を置いてください", bk + P(c.w/2), P(BLEED + c.h/2) + 100);
+  x.fillText("赤い線の外側は裁断で切り落とされます（背景は端まで伸ばす）", fr + P(c.w/2), P(BLEED + c.h/2) + 100);
+  x.fillText(`全体 ${f3(c.fullW)} × ${f3(c.fullH)} in ／ ${cv.width} × ${cv.height} px ／ 背 ${mm(c.spine)} mm（${state.pages}ページ・${PAPERS[state.paper].label}・${c.rtl ? "右綴じ" : "左綴じ"}）`, cv.width/2, P(BLEED) + 60);
+  const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+  download(blob, `表紙ガイド_${state.trim}_${state.pages}p_${state.paper}${c.rtl ? "_右綴じ" : ""}.png`);
+});
+
+/* ---------- STEP 1: 横書き原稿 → 縦書きDOCX ---------- */
+const WNS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+const XMLNS = "http://www.w3.org/XML/1998/namespace";
+const conv = { file:null };
+const xesc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* 貼り付けた原稿：Word・Googleドキュメントの見出しと太字を「#」「**」の印に置き換えて残す */
+function htmlToMarkdown(html){
+  const doc = new DOMParser().parseFromString(html, "text/html"), out = [];
+  const isBold = el => { // Googleドキュメントは全体を <b style="font-weight:normal"> で包むので、styleを優先する
+    const st = el.getAttribute("style") || "";
+    if (/font-weight:\s*(normal|[1-4]00)/.test(st)) return false;
+    return /^(B|STRONG)$/.test(el.tagName) || /font-weight:\s*(bold|[6-9]00)/.test(st);
+  };
+  const inline = (node, bold) => [...node.childNodes].map(n => {
+    if (n.nodeType === 3) return n.textContent.replace(/\s*\n\s*/g, "");
+    if (n.nodeType !== 1) return "";
+    if (n.tagName === "BR") return "\n";
+    const b = !bold && isBold(n), t = inline(n, bold || b);
+    return b && t.trim() ? `**${t}**` : t;
+  }).join("");
+  const walk = node => {
+    for (const n of node.childNodes) {
+      if (n.nodeType === 3) { if (n.textContent.trim()) out.push(n.textContent.trim()); continue; }
+      if (n.nodeType !== 1 || /^(STYLE|SCRIPT|META|TITLE)$/.test(n.tagName)) continue;
+      const h = n.tagName.match(/^H([1-6])$/) || (/MsoTitle|Heading1|見出し 1/.test(n.className + (n.getAttribute("style") || "")) && [0, "1"]);
+      if (h) { const t = n.textContent.replace(/\s+/g, " ").trim(); if (t) out.push(`${+h[1] === 1 ? "#" : "##"} ${t}`); continue; }
+      if (/^(P|LI|DIV)$/.test(n.tagName) && ![...n.children].some(c => /^(P|DIV|UL|OL|TABLE|H[1-6])$/.test(c.tagName))) {
+        const t = inline(n, isBold(n)).replace(/\*\*\s*\*\*/g, "");
+        if (n.tagName === "LI") out.push("- " + t.trim()); else out.push(...t.split("\n"));
+        continue;
+      }
+      walk(n);
+    }
+  };
+  walk(doc.body);
+  return out.join("\n");
+}
+/* 「#」がない原稿は、「第1章」「はじめに」などだけの行を章見出しにする */
+/* 見出しの自動判定（見出しスタイルや「#」がない原稿用）
+   章：第1章・1章・Chapter 1・Part 1・チャプター1・はじめに など
+   番号だけの行（1. ○○ / 1）○○ / 1 ○○）：前後が本文で、1・2…と順に並ぶときだけ見出しにする。
+   ほかに「第1章」などの章があれば節、なければ章として扱う。続けて並ぶ番号付きの行は箇条書きとみなす */
+const KNUM = "0-9０-９一二三四五六七八九十百";
+const CHAPTER_LINE = new RegExp(`^\\s*(第[${KNUM}]+[章部話編]|[0-9０-９]+章|(chapter|part)\\s*[0-9０-９ivxlc]+\\b|チャプター\\s*[${KNUM}]+|序章|終章|はじめに|まえがき|おわりに|あとがき|プロローグ|エピローグ)([\\s　:：.．]+[^。]*)?\\s*$`, "i");
+const NUM_LINE = /^\s*([0-9０-９]{1,2})(?:[.．、)）]\s*|[\s　]+)(\S.*)$/;
+function findHeadings(texts){
+  const t = texts.map(x => (x || "").replace(/\*\*/g, "").trim());
+  const kind = t.map(x => x && x.length <= 40 && CHAPTER_LINE.test(x) ? "h1" : null);
+  const ne = t.map((x, i) => i).filter(i => t[i]);                          // 空でない行
+  const isNum = i => { const m = t[i].match(NUM_LINE); return m && t[i].length <= 32 && !/[。．.]$/.test(t[i]) && !kind[i] ? +m[1].replace(/[０-９]/g, d => d.charCodeAt(0) - 0xFF10) : 0; };
+  const cand = ne.map((i, k) => { const n = isNum(i); if (!n) return null;
+    if ((k > 0 && isNum(ne[k-1])) || (k < ne.length - 1 && isNum(ne[k+1]))) return null;  // 箇条書き
+    return {i, n}; }).filter(Boolean);
+  // 1から順に並ぶまとまり（章ごとに1から振り直してもよい）を2つ以上続くときだけ見出しにする
+  const runs = []; let cur = [];
+  for (const c of cand) {
+    if (c.n === 1) { if (cur.length >= 2) runs.push(cur); cur = [c]; }
+    else if (cur.length && c.n === cur[cur.length-1].n + 1) cur.push(c);
+  }
+  if (cur.length >= 2) runs.push(cur);
+  const numbered = t.some((x, i) => kind[i] && !/^(序章|終章|はじめに|まえがき|おわりに|あとがき|プロローグ|エピローグ)/.test(x)); // 「第1章」などがあれば番号は節
+  for (const r of runs) for (const c of r) kind[c.i] = numbered ? "h2" : "h1";
+  return kind;
+}
+function pastedToFile(text){
+  text = text.replace(/\r\n?/g, "\n");
+  if (!/^#{1,3}\s/m.test(text)) { const ls = text.split("\n"), k = findHeadings(ls); text = ls.map((l, i) => k[i] ? (k[i] === "h1" ? "# " : "## ") + l.trim() : l).join("\n"); }
+  const first = (text.match(/^\s*(\S.*)$/m) || [, "貼り付けた原稿"])[1]; // 1行目（ふつうは書名）
+  const name = first.replace(/\*\*/g, "").replace(/^#+\s*/, "").replace(/[\\/:*?"<>|#]/g, "").split(/[〜～―]/)[0].trim().slice(0, 20) || "貼り付けた原稿";
+  return new File([text], name + ".md", {type:"text/markdown"});
+}
+$("#cvPaste").addEventListener("paste", e => {
+  const html = e.clipboardData && e.clipboardData.getData("text/html");
+  if (!html) return;
+  const md = htmlToMarkdown(html).trim();
+  if (!md) return;
+  e.preventDefault();
+  const ta = e.target, s = ta.selectionStart;
+  ta.value = ta.value.slice(0, s) + md + ta.value.slice(ta.selectionEnd);
+  ta.selectionStart = ta.selectionEnd = s + md.length;
+  ta.dispatchEvent(new Event("input"));
+});
+$("#cvPaste").addEventListener("input", e => {
+  const text = e.target.value;
+  if (!text.trim()) { if (conv.pasted) { conv.file = null; conv.pasted = false; $("#convFile").textContent = "ファイルが選ばれていません。"; $("#btnConv").disabled = $("#btnPdf").disabled = true; } return; }
+  conv.file = pastedToFile(text); conv.pasted = true;
+  const nCh = /^#{1,3}\s/m.test(text) ? (text.match(/^#\s/gm) || []).length : findHeadings(text.split("\n")).filter(k => k === "h1").length;
+  $("#convFile").textContent = `貼り付けた原稿を使います（${text.replace(/\s/g, "").length.toLocaleString()} 文字${nCh ? `、章 ${nCh} 個` : ""}）。`;
+  $("#convFile").style.color = "";
+  $("#btnConv").disabled = $("#btnPdf").disabled = false;
+  $("#convResults").innerHTML = ""; $("#convStatus").textContent = "";
+});
+setupDrop($("#dropConv"), $("#fileConv"), f => {
+  conv.file = f; conv.pasted = false; $("#cvPaste").value = "";
+  const ok = /\.(docx|txt|md|markdown)$/i.test(f.name);
+  $("#convFile").textContent = ok ? `選択中：${f.name}（${Math.round(f.size/1024)} KB）` : `「${f.name}」は変換できません。.doc はWordで「.docx」形式に保存し直してください。`;
+  $("#convFile").style.color = ok ? "" : "var(--ng)";
+  $("#btnConv").disabled = !ok; $("#btnPdf").disabled = !ok;
+  $("#convResults").innerHTML = ""; $("#convStatus").textContent = "";
+});
+
+/* テキスト：UTF-8で読めなければShift_JIS（Windowsのメモ帳で保存したファイル） */
+async function readText(file){
+  const buf = await file.arrayBuffer();
+  try { return new TextDecoder("utf-8", {fatal:true}).decode(buf).replace(/^﻿/, ""); }
+  catch (e) { return new TextDecoder("shift_jis").decode(buf); }
+}
+
+/* テキスト/Markdown から、見出し・太字・ページ番号付きの最小構成DOCXを組み立てる */
+function textToDocx(text, isMd){
+  const runs = s => (isMd ? s.split(/(\*\*[^*]+\*\*)/) : [s]).filter(Boolean).map(part => {
+    const bold = isMd && /^\*\*[^*]+\*\*$/.test(part), t = bold ? part.slice(2, -2) : part;
+    return `<w:r>${bold ? "<w:rPr><w:b/></w:rPr>" : ""}<w:t xml:space="preserve">${xesc(t)}</w:t></w:r>`;
+  }).join("");
+  const paras = [], lines = text.replace(/\r\n?/g, "\n").split("\n");
+  const auto = findHeadings(lines.map(l => isMd && /^#{1,3}\s/.test(l) ? "" : l));
+  for (const [li, raw] of lines.entries()) {
+    const line = raw.replace(/\s+$/, "");
+    const h = isMd && line.match(/^(#{1,3})\s+(.*)$/);
+    if (h) paras.push(`<w:p><w:pPr><w:pStyle w:val="Heading${h[1].length}"/></w:pPr>${runs(h[2])}</w:p>`);
+    else if (auto[li]) paras.push(`<w:p><w:pPr><w:pStyle w:val="Heading${auto[li] === "h1" ? 1 : 2}"/></w:pPr>${runs(line.trim())}</w:p>`); // 「第1章」などの行も見出しに
+    else paras.push(`<w:p>${runs(isMd ? line.replace(/^\s*[-*]\s+/, "・") : line)}</w:p>`);
+  }
+  const W = `xmlns:w="${WNS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"`;
+  const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const zip = new JSZip();
+  zip.file("[Content_Types].xml", head + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`);
+  zip.file("_rels/.rels", head + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+  zip.file("word/_rels/document.xml.rels", head + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>`);
+  const font = `<w:rFonts w:ascii="游明朝" w:eastAsia="游明朝" w:hAnsi="游明朝"/>`;
+  const hstyle = (n, sz) => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="240"/><w:outlineLvl w:val="${n-1}"/></w:pPr><w:rPr><w:b/><w:sz w:val="${sz}"/></w:rPr></w:style>`;
+  zip.file("word/styles.xml", head + `<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr>${font}<w:sz w:val="21"/><w:lang w:eastAsia="ja-JP"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="360" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:jc w:val="both"/></w:pPr></w:style>${hstyle(1, 32)}${hstyle(2, 26)}${hstyle(3, 23)}</w:styles>`);
+  zip.file("word/settings.xml", head + `<w:settings ${W}><w:defaultTabStop w:val="840"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`);
+  zip.file("word/footer1.xml", head + `<w:ftr ${W}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>`);
+  zip.file("word/document.xml", head + `<w:document ${W}><w:body>${paras.join("")}<w:sectPr><w:footerReference w:type="default" r:id="rId3"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  return zip;
+}
+
+/* 1つのテキストを [{text, tcy}] に分ける。tcy=縦中横 */
+function verticalSegments(text, o){
+  if (o.marks) text = text.replace(/[“"]([^“”"]*)[”"]/g, "〝$1〟").replace(/\.{3}|。。。/g, "…");
+  if (o.num !== "arabic") text = convertNums(text, o.num);
+  const segs = [], push = (t, tcy = false) => { if (!t) return; const last = segs.at(-1); if (last && !last.tcy && !tcy) last.text += t; else segs.push({text:t, tcy}); };
+  for (const chunk of text.match(/[\x21-\x7E]+|[^\x21-\x7E]+/g) || []) {
+    if (!/^[\x21-\x7E]+$/.test(chunk)) { push(chunk); continue; }
+    for (const part of chunk.match(/[0-9]+|[!?]{2}|[^0-9]/g)) {
+      if (/^[0-9]{2}$/.test(part) || (o.marks && /^[!?]{2}$/.test(part))) { push(part, true); o.stats.tcy++; }
+      else if (o.full) { push([...part].map(toFull).join("")); o.stats.full += part.length; }
+      else push(part);
+    }
+  }
+  return segs;
+}
+const inside = (el, name) => { for (let p = el.parentNode; p && p.nodeType === 1; p = p.parentNode) if (p.localName === name) return true; return false; };
+function wEl(doc, name, attrs = {}){
+  const e = doc.createElementNS(WNS, "w:" + name);
+  for (const k in attrs) e.setAttributeNS(WNS, "w:" + k, String(attrs[k]));
+  return e;
+}
+/* スキーマの並び順を守って子要素を置き換える */
+function putChild(parent, el, order){
+  for (const old of [...parent.children].filter(c => c.localName === el.localName)) old.remove();
+  const idx = order.indexOf(el.localName);
+  const before = [...parent.children].find(c => order.indexOf(c.localName) > idx);
+  parent.insertBefore(el, before || null);
+}
+const SECT_ORDER = ["headerReference","footerReference","footnotePr","endnotePr","type","pgSz","pgMar","paperSrc","pgBorders","lnNumType","pgNumType","cols","formProt","vAlign","noEndnote","titlePg","textDirection","bidi","rtlGutter","docGrid","printerSettings","sectPrChange"];
+const PPR_ORDER = ["pStyle","keepNext","keepLines","pageBreakBefore","framePr","widowControl","numPr","suppressLineNumbers","pBdr","shd","tabs","suppressAutoHyphens","kinsoku","wordWrap","overflowPunct","topLinePunct","autoSpaceDE","autoSpaceDN","bidi","adjustRightInd","snapToGrid","spacing","ind","contextualSpacing","mirrorIndents","suppressOverlap","jc","textDirection","textAlignment","textboxTightWrap","outlineLvl","divId","cnfStyle","rPr","sectPr","pPrChange"];
+const RPR_ORDER = ["rStyle","rFonts","b","bCs","i","iCs","caps","smallCaps","strike","dstrike","outline","shadow","emboss","imprint","noProof","snapToGrid","vanish","webHidden","color","spacing","w","kern","position","sz","szCs","highlight","u","effect","bdr","shd","fitText","vertAlign","rtl","cs","em","lang","eastAsianLayout","specVanish","oMath","rPrChange"];
+
+async function convertToVertical(){
+  const f = conv.file, btn = $("#btnConv"), st = $("#convStatus");
+  if (!f) return;
+  if (!window.JSZip) { st.textContent = "変換用の部品を読み込めませんでした。インターネットにつながった状態で、このページを開き直してください。"; return; }
+  btn.disabled = true; st.textContent = "変換しています…";
+  const o = { num: $("#cvNum").value, full: $("#cvFull").checked, marks: $("#cvMarks").checked, stats: {tcy:0, full:0} };
+  const items = [];
+  try {
+    const isDocx = /\.docx$/i.test(f.name);
+    const zip = isDocx ? await JSZip.loadAsync(await f.arrayBuffer()) : textToDocx(await readText(f), /\.(md|markdown)$/i.test(f.name));
+    const docXml = zip.file("word/document.xml");
+    if (!docXml) throw new Error("document.xml がありません");
+    const doc = new DOMParser().parseFromString(await docXml.async("string"), "application/xml");
+    if (doc.getElementsByTagName("parsererror").length) throw new Error("XMLを読めません");
+    const body = doc.getElementsByTagNameNS(WNS, "body")[0];
+
+    // 見出し1のスタイルID（日本語版Wordでは "1" のことが多い）
+    const h1Ids = new Set(["Heading1"]), h2Ids = new Set(["Heading2", "Heading3"]);
+    const stylesFile = zip.file("word/styles.xml");
+    if (stylesFile) {
+      const sd = new DOMParser().parseFromString(await stylesFile.async("string"), "application/xml");
+      for (const s of sd.getElementsByTagNameNS(WNS, "style")) {
+        const nm = s.getElementsByTagNameNS(WNS, "name")[0];
+        const nv = nm ? (nm.getAttributeNS(WNS, "val") || nm.getAttribute("w:val") || "") : "", sidv = s.getAttributeNS(WNS, "styleId") || s.getAttribute("w:styleId");
+        if (/^(heading 1|title)$/i.test(nv)) h1Ids.add(sidv);
+        else if (/^(heading [23]|subtitle)$/i.test(nv)) h2Ids.add(sidv);
+      }
+    }
+
+    // 見出しの自動判定は、英数字を全角にする前の文字で行う
+    let paras = [...body.children].filter(c => c.localName === "p");
+    const styleOf = p => { const ps = p.getElementsByTagNameNS(WNS, "pStyle")[0]; return ps && (ps.getAttributeNS(WNS, "val") || ps.getAttribute("w:val")); };
+    const ptext = p => [...p.getElementsByTagNameNS(WNS, "t")].map(t => t.textContent).join("");
+    let auto = findHeadings(paras.map(p => { const sd = styleOf(p); return sd && (h1Ids.has(sd) || h2Ids.has(sd)) ? "" : ptext(p); }));
+
+    // 0) 改行の扱い（段落内の改行 Shift+Enter → 段落と段落の順に整える）
+    const bmode = $("#cvBreaks").value, isHead = (p, i) => { const sd = styleOf(p); return !!auto[i] || !!(sd && (h1Ids.has(sd) || h2Ids.has(sd))); };
+    const plainP = (p, i) => !isHead(p, i) && !["drawing", "pict", "object", "sectPr", "numPr", "pageBreakBefore"].some(n => p.getElementsByTagNameNS(WNS, n).length)
+      && ![...p.getElementsByTagNameNS(WNS, "br")].some(b => wAttr(b, "type") === "page");
+    let softJoined = 0;
+    if (bmode === "join" || bmode === "para") paras.forEach((p, i) => {
+      if (!plainP(p, i)) return;
+      let before = "";
+      for (const r of [...p.getElementsByTagNameNS(WNS, "r")]) for (const k of [...r.children]) {
+        if (k.localName === "t") before += k.textContent;
+        else if (k.localName === "br" && !wAttr(k, "type") && (bmode === "para" || !SENT_END.test(before))) { k.remove(); softJoined++; }
+        else if (k.localName === "br") before = "";
+      }
+    });
+    const plan = planBreaks(paras.map((p, i) => ({text: ptext(p), fixed: !plainP(p, i)})), bmode);
+    plan.st.joined += softJoined;
+    let target = null;
+    paras.forEach((p, i) => {
+      if (plan.act[i] === "drop") { p.remove(); return; }
+      if (plan.act[i] !== "join") { target = p; return; }
+      const gap = joinGap(ptext(target), ptext(p).trimStart());
+      if (gap) { const r = wEl(doc, "r"), t = wEl(doc, "t"); t.setAttributeNS(XMLNS, "xml:space", "preserve"); t.textContent = gap; r.appendChild(t); target.appendChild(r); }
+      for (const k of [...p.children]) if (k.localName !== "pPr") target.appendChild(k);
+      p.remove();
+    });
+    auto = auto.filter((_, i) => plan.act[i] === "keep");
+    paras = paras.filter((_, i) => plan.act[i] === "keep");
+
+    // 1) 本文の文字を縦書き用に（リンク・テキストボックスの中は触らない）
+    let eaId = 1;
+    for (const r of [...doc.getElementsByTagNameNS(WNS, "r")]) {
+      if (inside(r, "hyperlink") || inside(r, "txbxContent")) continue;
+      const kids = [...r.children], ts = kids.filter(k => k.localName === "t");
+      if (!ts.length) continue;
+      const simple = ts.length === 1 && kids.every(k => k.localName === "t" || k.localName === "rPr");
+      if (!simple) { // タブや改行を含む複雑なrunは、縦中横にせず文字だけ置き換える
+        for (const t of ts) { t.textContent = verticalSegments(t.textContent, o).map(s => s.tcy ? [...s.text].map(toFull).join("") : s.text).join(""); t.setAttributeNS(XMLNS, "xml:space", "preserve"); }
+        continue;
+      }
+      const segs = verticalSegments(ts[0].textContent, o);
+      if (!segs.some(s => s.tcy)) { ts[0].textContent = segs.map(s => s.text).join(""); ts[0].setAttributeNS(XMLNS, "xml:space", "preserve"); continue; }
+      const rPr = kids.find(k => k.localName === "rPr");
+      for (const s of segs) {
+        const nr = wEl(doc, "r");
+        const pr = rPr ? rPr.cloneNode(true) : wEl(doc, "rPr");
+        if (s.tcy) putChild(pr, wEl(doc, "eastAsianLayout", {id: eaId++, vert: 1}), RPR_ORDER);
+        if (pr.children.length) nr.appendChild(pr);
+        const t = wEl(doc, "t"); t.setAttributeNS(XMLNS, "xml:space", "preserve"); t.textContent = s.text;
+        nr.appendChild(t);
+        r.parentNode.insertBefore(nr, r);
+      }
+      r.remove();
+    }
+
+    // 2) 最後のセクション設定（なければ作る）
+    let finalSect = [...body.children].find(c => c.localName === "sectPr");
+    if (!finalSect) { finalSect = wEl(doc, "sectPr"); body.appendChild(finalSect); }
+
+    // 3) 見出し1の前で「奇数ページから開始」のセクション区切り、見出し2・3の前で改ページ
+    let chapters = 0, sections = 0, promoted = 0;
+    const pageBreakBefore = p => {
+      let ppr = [...p.children].find(k => k.localName === "pPr");
+      if (!ppr) { ppr = wEl(doc, "pPr"); p.insertBefore(ppr, p.firstChild); }
+      putChild(ppr, wEl(doc, "pageBreakBefore"), PPR_ORDER);
+    };
+    const wLine = {"1.75": 360, "2": 420, "2.3": 480, "2.6": 540, "3": 640}[$("#cvLead").value] || 360; // 1行 = 240
+    const setLine = p => { // 本文の行間（段落前後のあきはそのまま）
+      let ppr = [...p.children].find(k => k.localName === "pPr");
+      if (!ppr) { ppr = wEl(doc, "pPr"); p.insertBefore(ppr, p.firstChild); }
+      let sp = [...ppr.children].find(k => k.localName === "spacing");
+      if (!sp) { sp = wEl(doc, "spacing"); putChild(ppr, sp, PPR_ORDER); }
+      sp.setAttributeNS(WNS, "w:line", String(wLine)); sp.setAttributeNS(WNS, "w:lineRule", "auto");
+    };
+    const stripLead = p => { // 行頭の空白を取り、始まりの高さをそろえる
+      for (const t of p.getElementsByTagNameNS(WNS, "t")) {
+        const v = t.textContent.replace(/^[\s　]+/, "");
+        if (v !== t.textContent) t.textContent = v;
+        if (v) break;
+      }
+    };
+    const hp = Math.round(+$("#cvSize").value * 2); // 文字の大きさ（半ポイント）
+    const setSize = p => {
+      for (const r of p.getElementsByTagNameNS(WNS, "r")) {
+        if (inside(r, "txbxContent")) continue;
+        let pr = [...r.children].find(k => k.localName === "rPr");
+        if (!pr) { pr = wEl(doc, "rPr"); r.insertBefore(pr, r.firstChild); }
+        putChild(pr, wEl(doc, "sz", {val: hp}), RPR_ORDER); putChild(pr, wEl(doc, "szCs", {val: hp}), RPR_ORDER);
+      }
+    };
+    let labelH1 = -1, labelMerged = 0;
+    paras.forEach((p, idx) => {
+      let sid = styleOf(p);
+      if (auto[idx]) { // 見出しスタイルのない「第1章」「1. ○○」などに見出しを付ける
+        let ppr = [...p.children].find(k => k.localName === "pPr");
+        if (!ppr) { ppr = wEl(doc, "pPr"); p.insertBefore(ppr, p.firstChild); }
+        const h1 = auto[idx] === "h1" ? [...h1Ids][0] : [...h2Ids][0], st = wEl(doc, "pStyle"); st.setAttributeNS(WNS, "w:val", h1);
+        putChild(ppr, st, PPR_ORDER);
+        promoted++; sid = h1;
+      }
+      stripLead(p);
+      if (!sid || (!h1Ids.has(sid) && !h2Ids.has(sid))) { setLine(p); setSize(p); }
+      const afterLabel = labelH1 === idx - 1 && !!sid && (h1Ids.has(sid) || h2Ids.has(sid)) && !!ptext(p).trim();
+      labelH1 = sid && h1Ids.has(sid) && LABEL_ONLY.test(ptext(p)) ? idx : -1;
+      if (afterLabel) { labelMerged++; return; }   // 「第1章」の次の題名は、同じページに続ける
+      if (sid && h2Ids.has(sid)) { sections++; if ($("#cvH2Break").checked && idx > 0) pageBreakBefore(p); return; }
+      if (!sid || !h1Ids.has(sid)) return;
+      chapters++;
+      if (idx === 0) return;
+      if (!$("#cvOdd").checked) { pageBreakBefore(p); return; }
+      const prev = p.previousElementSibling;
+      if (prev && prev.getElementsByTagNameNS(WNS, "sectPr").length) return; // 既に区切りがある
+      const np = wEl(doc, "p"), ppr = wEl(doc, "pPr");
+      ppr.appendChild(finalSect.cloneNode(true)); np.appendChild(ppr);
+      p.parentNode.insertBefore(np, p);
+    });
+
+    // 見出しは本文の大きさに合わせる（章 1.6倍・節 1.2倍）
+    for (const p of paras) {
+      const sid = styleOf(p); if (!sid || (!h1Ids.has(sid) && !h2Ids.has(sid))) continue;
+      const v = Math.round(hp * (h1Ids.has(sid) ? 1.6 : 1.2));
+      for (const r of p.getElementsByTagNameNS(WNS, "r")) {
+        let pr = [...r.children].find(k => k.localName === "rPr");
+        if (!pr) { pr = wEl(doc, "rPr"); r.insertBefore(pr, r.firstChild); }
+        putChild(pr, wEl(doc, "sz", {val: v}), RPR_ORDER); putChild(pr, wEl(doc, "szCs", {val: v}), RPR_ORDER);
+      }
+    }
+
+    // 4) すべてのセクションに判型・余白・縦書きを設定
+    const c = calc(), tw = v => Math.round(v * 1440);
+    const side = tw(c.gutter + 0.25);
+    for (const s of [...doc.getElementsByTagNameNS(WNS, "sectPr")]) {
+      if (s.parentNode && s.parentNode.localName === "sectPrChange") continue;
+      if ($("#cvOdd").checked) putChild(s, wEl(doc, "type", {val: "oddPage"}), SECT_ORDER);
+      putChild(s, wEl(doc, "pgSz", {w: tw(c.pageW), h: tw(c.pageH)}), SECT_ORDER);
+      putChild(s, wEl(doc, "pgMar", {top: tw(0.75), right: side, bottom: tw(0.75), left: side, header: tw(0.4), footer: tw(0.4), gutter: 0}), SECT_ORDER);
+      putChild(s, wEl(doc, "textDirection", {val: "tbRl"}), SECT_ORDER);
+      for (const k of [...s.children]) if (k.localName === "rtlGutter") k.remove();
+    }
+
+    const hasTocField = [...doc.getElementsByTagNameNS(WNS, "instrText")].some(t => /^\s*TOC\b/.test(t.textContent)) || [...doc.getElementsByTagNameNS(WNS, "fldSimple")].some(f => /^\s*TOC\b/.test(wAttr(f, "instr") || ""));
+    // 5) 見開き余白の設定を外す（左右同じ余白で、どちら綴じでもノドを確保）
+    const setFile = zip.file("word/settings.xml");
+    if (setFile) {
+      const sd = new DOMParser().parseFromString(await setFile.async("string"), "application/xml");
+      for (const n of ["mirrorMargins", "gutterAtTop", "bookFoldPrinting", "bookFoldRevPrinting"]) for (const e of [...sd.getElementsByTagNameNS(WNS, n)]) e.remove();
+      if (hasTocField) { // 目次のページ番号は横書き時のまま → 開いたときにWordが更新するようにする
+        const root = sd.documentElement, uf = wEl(sd, "updateFields", {val: "true"});
+        for (const e of [...root.children].filter(k => k.localName === "updateFields")) e.remove();
+        const after = ["hdrShapeDefaults","footnotePr","endnotePr","compat","docVars","rsids","mathPr","attachedSchema","themeFontLang","clrSchemeMapping","doNotIncludeSubdocsInStats","doNotAutoCompressPictures","forceUpgrade","captions","readModeInkLockDown","smartTagType","schemaLibrary","shapeDefaults","doNotEmbedSmartTags","decimalSymbol","listSeparator"];
+        root.insertBefore(uf, [...root.children].find(k => after.includes(k.localName)) || null);
+      }
+      zip.file("word/settings.xml", serializeXml(sd));
+    }
+    zip.file("word/document.xml", serializeXml(doc));
+
+    const out = await zip.generateAsync({type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression: "DEFLATE"});
+    const name = f.name.replace(/\.[^.]+$/, "") + "_縦書き.docx";
+    download(out, name);
+
+    if (state.dir !== "rtl") { state.dir = "rtl"; syncInputs(); update(); renderChecklist(); items.push(["info", "綴じ方を「縦書き（右綴じ）」に切り替えました。表紙も右綴じの並びになります。"]); }
+    items.push(["ok", `「${esc(name)}」を作成しました（${c.w} × ${c.h} in、左右の余白 ${mm(c.gutter + 0.25)} mm、縦書き）。`, `ダウンロードしたファイルをWordで開いて、レイアウトを確認してください。余白はページ数 ${state.pages} で計算しています。縦書きにしてページ数が大きく変わったら、手順1のページ数を直してもう一度変換してください。`]);
+    items.push(["ok", `本文の文字は ${$("#cvSize").value} pt、行間は「${$("#cvLead").selectedOptions[0].textContent.split("（")[0]}」にしました。`]);
+    const bn = breaksNote(bmode, plan.st); if (bn) items.push(bn);
+    const numLabel = {arabic: "アラビア数字", "kanji-digit": "漢数字（一字ずつ）", kanji: "漢数字（十百千）"}[o.num];
+    items.push(["ok", `数字は${numLabel}にしました。縦中横 ${o.stats.tcy} か所、全角にした英数字 ${o.stats.full} 文字。`]);
+    if (chapters) items.push(["ok", `章が ${chapters} か所あります。${$("#cvOdd").checked ? "各章を奇数ページから始めるよう区切りを入れました。" : "各章の前で改ページしました。"}`, promoted ? `見出しスタイルのない「第1章」「1. ○○」「Chapter 1」などの行 ${promoted} か所に、見出しを付けました。` : ""]);
+    if (labelMerged) items.push(["ok", `「第1章」などの番号だけの見出し ${labelMerged} か所は、すぐ後の題名と同じページに続けました。`]);
+    if (sections) items.push(["ok", `見出し2・3が ${sections} か所あります。${$("#cvH2Break").checked ? "それぞれの前で改ページしました。" : "改ページはしていません。"}`]);
+    if (!chapters) items.push(["warn", "見出し1が見つかりませんでした。", "章のタイトルにWordの「見出し1」スタイルを付けると、章ごとに奇数ページから始まります（Markdownでは「# 」で始まる行）。"]);
+    if (hasTocField) items.push(["warn", "目次があります。ページ番号は横書きのときのままです。", "Wordで開くと「このドキュメントには、他のファイルを参照するフィールドが含まれています。更新しますか？」と聞かれるので「はい」を押してください。目次の番号が縦書きのページに合わせて更新されます。聞かれないときは、目次の上で右クリック →「フィールド更新」→「ページ番号だけを更新する」。"]);
+    const nTbl = doc.getElementsByTagNameNS(WNS, "tbl").length, nTxb = doc.getElementsByTagNameNS(WNS, "txbxContent").length, nImg = doc.getElementsByTagNameNS(WNS, "drawing").length;
+    if (nTbl) items.push(["warn", `表が ${nTbl} 個あります。`, "表は縦書きの中で崩れやすいので、Wordで開いて形を確認してください。崩れる場合は画像にして貼り直すのが確実です。"]);
+    if (nTxb) items.push(["warn", `テキストボックスが ${nTxb} 個あります。中の文字は変換していません。`, "Wordで開いて、テキストボックスの「文字列の方向」を縦書きにしてください。"]);
+    if (nImg) items.push(["info", `画像が ${nImg} 枚あります。画像は向きを変えずにそのまま配置しています。`]);
+    items.push(["info", "このあとの流れ", "① Wordで開いて確認 → ② ファイル → エクスポート（Macは名前を付けて保存）でPDFに → ③ 手順2で本文PDFをチェック。ページ数が決まったら、ノドの余白が足りているかも手順2で確認できます。"]);
+    st.textContent = "";
+  } catch (e) {
+    items.push(["ng", "変換できませんでした。", /\.docx$/i.test(f.name) ? "ファイルが壊れているか、パスワード付きの可能性があります。Wordで開いて「名前を付けて保存」で .docx に保存し直してから、もう一度お試しください。" : "文字コードを UTF-8 にして保存し直してから、もう一度お試しください。"]);
+    st.textContent = "";
+  }
+  $("#convResults").innerHTML = items.map(i => resItem(...i)).join("");
+  btn.disabled = false;
+}
+function serializeXml(doc){
+  const s = new XMLSerializer().serializeToString(doc);
+  return s.startsWith("<?xml") ? s : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + s;
+}
+$("#btnConv").addEventListener("click", convertToVertical);
+
+/* ---------- 改行の扱い（Word変換・PDF作成で共通） ----------
+   items: [{text, fixed}] 1行（段落）ずつ。fixed は見出し・画像など動かさないもの
+   戻り値: 各行の扱い "keep" | "drop"（消す） | "join"（直前に残した行につなげる） */
+const SENT_END = /[。．.！？!?」』）)】〉》…―‥：:]\s*$/, LINE_HEAD_KEEP = /^[\s　]*([「『（(【〈《・\-*＊※]|[0-9０-９]+[.．、)）])/, LIST_HEAD = /^[\s　]*([・\-*＊※]|[0-9０-９]+[.．、)）])/;
+function planBreaks(items, mode){
+  const act = items.map(() => "keep"), st = {dropped:0, joined:0};
+  if (mode === "keep") return {act, st};
+  let lastKept = -1, blanks = 0;
+  items.forEach((it, i) => {
+    const blank = !it.fixed && !it.text.trim();
+    if (blank) { blanks++; return; }
+    const prev = lastKept >= 0 ? items[lastKept] : null, sep = blanks;
+    // 空行：1行だけなら消す。2行以上は場面の区切りとして1行残す（見出しの前後・先頭は消す）
+    for (let k = i - blanks; k < i; k++) { act[k] = "drop"; st.dropped++; }
+    if (sep >= 2 && prev && !prev.fixed && !it.fixed) { act[i - blanks] = "keep"; st.dropped--; }
+    blanks = 0;
+    // 「」で始まる行・箇条書きは新しい段落。まとめるときも、会話や箇条書きの直後では段落を分ける
+    const joinable = prev && !prev.fixed && !it.fixed && !sep && !LINE_HEAD_KEEP.test(it.text);
+    const ok = mode === "join" ? !SENT_END.test(prev?.text || "")
+      : mode === "para" && !/[」』）)]\s*$/.test(prev?.text || "") && !LIST_HEAD.test(prev?.text || "");
+    if (joinable && ok) { act[i] = "join"; st.joined++; prev.text += it.text; }
+    else lastKept = i;
+  });
+  for (let k = items.length - blanks; k < items.length; k++) { act[k] = "drop"; st.dropped++; }
+  return {act, st};
+}
+const joinGap = (a, b) => /[A-Za-z0-9,]$/.test(a) && /^[A-Za-z0-9]/.test(b) ? " " : "";
+function breaksNote(mode, st){
+  if (mode === "keep" || (!st.dropped && !st.joined)) return null;
+  return ["ok", `改行を整えました：${[st.dropped ? `空行を ${st.dropped} か所詰めました` : "", st.joined ? `${st.joined} か所の改行をつなげて段落にしました` : ""].filter(Boolean).join("、")}。`,
+    "思ったとおりでない場合は「改行の扱い」を変えて作り直してください。"];
+}
+
+/* ---------- 縦書きPDFを直接作る（Googleドキュメント・Wordなしの方向け） ---------- */
+const RNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const ANS = "http://schemas.openxmlformats.org/drawingml/2006/main";
+const VFONTS = {
+  mincho: '"Hiragino Mincho ProN","Yu Mincho","YuMincho","Shippori Mincho B1",serif',
+  gothic: '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Zen Kaku Gothic New",sans-serif'
+};
+const wAttr = (el, name) => el.getAttributeNS(WNS, name) ?? el.getAttribute("w:" + name);
+
+/* 原稿 → ブロック列 [{type:"para", style:"p"|"h1"|"h2", runs:[{text,bold}]} | {type:"img"} | {type:"break"}] */
+async function loadBlocks(file, warn){
+  if (!/\.docx$/i.test(file.name)) {
+    const isMd = /\.(md|markdown)$/i.test(file.name), blocks = [];
+    const lines = (await readText(file)).replace(/\r\n?/g, "\n").split("\n");
+    const auto = findHeadings(lines.map(l => isMd && /^#{1,3}\s/.test(l) ? "" : l));
+    for (const [li, raw] of lines.entries()) {
+      const line = raw.replace(/\s+$/, ""), h = isMd && line.match(/^(#{1,3})\s+(.*)$/);
+      if (h) { blocks.push({type:"para", style: h[1].length === 1 ? "h1" : "h2", runs:[{text:h[2], bold:true}]}); continue; }
+      if (auto[li]) { blocks.push({type:"para", style:auto[li], runs:[{text:line.trim().replace(/\*\*/g, ""), bold:true}]}); continue; }
+      const t = isMd ? line.replace(/^\s*[-*]\s+/, "・") : line;
+      const runs = (isMd ? t.split(/(\*\*[^*]+\*\*)/) : [t]).filter(s => s !== "").map(s => /^\*\*[^*]+\*\*$/.test(s) ? {text:s.slice(2, -2), bold:true} : {text:s, bold:false});
+      blocks.push({type:"para", style:"p", runs});
+    }
+    return blocks;
+  }
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const parse = async p => { const f = zip.file(p); return f ? new DOMParser().parseFromString(await f.async("string"), "application/xml") : null; };
+  const doc = await parse("word/document.xml"), sd = await parse("word/styles.xml"), rd = await parse("word/_rels/document.xml.rels");
+  const styleKind = {};
+  if (sd) for (const s of sd.getElementsByTagNameNS(WNS, "style")) {
+    const nm = (s.getElementsByTagNameNS(WNS, "name")[0] ? wAttr(s.getElementsByTagNameNS(WNS, "name")[0], "val") : "").toLowerCase();
+    const id = wAttr(s, "styleId");
+    if (nm === "heading 1" || nm === "title") styleKind[id] = "h1";     // Googleドキュメントの「タイトル」も章扱い
+    else if (/^heading [2-3]$/.test(nm) || nm === "subtitle") styleKind[id] = "h2";
+    else if (/^toc [1-9]$/.test(nm)) styleKind[id] = "toc" + nm.slice(4);
+  }
+  const rels = {};
+  if (rd) for (const r of rd.getElementsByTagName("Relationship")) rels[r.getAttribute("Id")] = r.getAttribute("Target");
+  const blocks = [], body = doc.getElementsByTagNameNS(WNS, "body")[0];
+  let tables = 0, unsupported = 0;
+  const paraBlocks = async p => {
+    const ps = p.getElementsByTagNameNS(WNS, "pStyle")[0];
+    const style = (ps && styleKind[wAttr(ps, "val")]) || "p";
+    let runs = [], anchors = [...p.getElementsByTagNameNS(WNS, "bookmarkStart")].map(b => wAttr(b, "name")).filter(Boolean);
+    const flush = () => { blocks.push({type:"para", style, runs, anchors}); runs = []; anchors = []; };
+    for (const r of p.getElementsByTagNameNS(WNS, "r")) {
+      if (inside(r, "txbxContent")) continue;
+      const b = r.getElementsByTagNameNS(WNS, "rPr")[0]?.getElementsByTagNameNS(WNS, "b")[0];
+      const bold = !!b && !/^(0|false)$/.test(wAttr(b, "val") || "");
+      for (const k of r.children) {
+        if (k.localName === "t") runs.push({text:k.textContent, bold});
+        else if (k.localName === "tab") runs.push({text:"　", bold});
+        else if (k.localName === "br") { flush(); if (wAttr(k, "type") === "page") blocks.push({type:"break"}); }
+        else if (k.localName === "drawing") {
+          const blip = k.getElementsByTagNameNS(ANS, "blip")[0], ext = k.getElementsByTagNameNS("http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing", "extent")[0];
+          const target = blip && rels[blip.getAttributeNS(RNS, "embed") || blip.getAttribute("r:embed")];
+          const f = target && zip.file("word/" + target.replace(/^\/?word\//, "").replace(/^\.\//, ""));
+          if (!f || !/\.(png|jpe?g|gif|bmp|webp)$/i.test(target)) { unsupported++; continue; }
+          if (runs.some(x => x.text)) flush(); else runs = [];
+          blocks.push({type:"img", blob: new Blob([await f.async("arraybuffer")]), wIn: ext ? +ext.getAttribute("cx") / 914400 : 3, hIn: ext ? +ext.getAttribute("cy") / 914400 : 3});
+        }
+      }
+    }
+    flush();
+  };
+  // 目次の1項目：題名と、横書き時のページ番号（縦書きでは使えないので捨てる）と、飛び先の見出し
+  const tocBlock = (p, level) => {
+    let line = "";
+    for (const r of p.getElementsByTagNameNS(WNS, "r")) for (const k of r.children) {
+      if (k.localName === "t") line += k.textContent; else if (k.localName === "tab") line += "\t";
+    }
+    // タブの後ろはページ番号。タブがなければ末尾の数字をページ番号とみなす
+    const title = (line.includes("\t") ? line.slice(0, line.lastIndexOf("\t")) : line.replace(/[\s　.…・]*[0-9０-９]+\s*$/, "")).replace(/\t/g, "　").trim();
+    if (!title) return false;
+    const h = p.getElementsByTagNameNS(WNS, "hyperlink")[0];
+    blocks.push({type:"toc", level, title, anchor: h ? wAttr(h, "anchor") : null});
+    return true;
+  };
+  const isTocSdt = sdt => [...sdt.getElementsByTagNameNS(WNS, "docPartGallery")].some(g => /table of contents/i.test(wAttr(g, "val") || ""));
+  const walk = async (el, inToc) => {
+    if (el.localName === "p") {
+      const ps = el.getElementsByTagNameNS(WNS, "pStyle")[0], k = ps && styleKind[wAttr(ps, "val")];
+      if (k && k.startsWith("toc") && tocBlock(el, +k.slice(3))) return;
+      if (inToc && el.getElementsByTagNameNS(WNS, "hyperlink").length && tocBlock(el, 1)) return;
+      await paraBlocks(el);
+    }
+    else if (el.localName === "tbl") { tables++; for (const p of el.getElementsByTagNameNS(WNS, "p")) await paraBlocks(p); }
+    else if (el.localName === "sdt") { // コンテンツコントロール（目次など）の中身も読む
+      const sc = [...el.children].find(k => k.localName === "sdtContent"), toc = inToc || isTocSdt(el);
+      if (sc) for (const k of sc.children) await walk(k, toc);
+    }
+  };
+  for (const el of body.children) await walk(el, false);
+  // 見出しスタイルがない「第1章」「1. ○○」などの段落を見出しにする
+  const ps = blocks.filter(b => b.type === "para"), auto = findHeadings(ps.map(b => b.style === "p" ? b.runs.map(r => r.text).join("") : ""));
+  ps.forEach((b, i) => { if (auto[i]) { b.style = auto[i]; b.runs = b.runs.map(r => ({...r, bold:true})); } });
+  if (tables) warn.push(["warn", `表が ${tables} 個ありました。表の中の文字は、ふつうの段落として縦書きに並べています。`, "表の形のまま載せたい場合は、表を画像にして原稿に貼り直してください。"]);
+  if (unsupported) warn.push(["warn", `読み込めない形式の画像（図形・EMFなど）が ${unsupported} 個ありました。PDFには入っていません。`, "PNGかJPGの画像にして貼り直してください。"]);
+  return blocks;
+}
+
+/* 縦書きの組版。座標はインチ、ページの左上が原点 */
+const HEAD_NG = /^[、。，．）」』】〕〟！？‼⁇ー…‥ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々・：；]$/, TAIL_NG = /^[（「『【〔〝]$/, HANG = /^[、。，．]$/;
+function breakColumns(toks, per){
+  const cols = []; let cur = [];
+  for (const tk of toks) {
+    if (cur.length < per) { cur.push(tk); continue; }
+    if (HANG.test(tk.s)) { cur.push(tk); cols.push(cur); cur = []; continue; }        // 句読点はぶら下げ
+    let carry = [];
+    if (HEAD_NG.test(tk.s) && cur.length > 1) carry.push(cur.pop());                     // 行頭禁則：前の字ごと送る
+    while (cur.length > 1 && TAIL_NG.test(cur.at(-1).s)) carry.unshift(cur.pop());       // 行末禁則
+    cols.push(cur); cur = [...carry, tk];
+  }
+  if (cur.length) cols.push(cur);
+  return cols;
+}
+function blockTokens(runs, o, indent){
+  const toks = [];
+  for (const r of runs) for (const sg of verticalSegments(r.text, o)) {
+    if (sg.tcy) toks.push({s: sg.text, tcy: true, bold: r.bold});
+    else for (const ch of sg.text) toks.push({s: ch, bold: r.bold});
+  }
+  while (toks.length && /^[\s　]$/.test(toks[0].s)) toks.shift();   // 行頭の空白は取る（始まりの高さをそろえる）
+  if (indent && toks.length && !/^[「『（〝]$/.test(toks[0].s)) toks.unshift({s:"　"});
+  return toks;
+}
+/* 縦書きの見出し：「1.」「1)」「Chapter 1:」の記号は縦では読みにくいので全角スペースに */
+const headRuns = runs => runs.map((r, i) => ({...r, bold:true, text: i ? r.text : r.text.replace(/^(\s*(?:chapter|part|チャプター)?\s*[0-9０-９]{1,3})\s*[.．:：)）]\s*/i, "$1　").replace(/^(\s*[0-9０-９]{1,3})\s+(?=\S)/, "$1　")}));
+/* 章見出しを「番号」と「題名」に分ける（第1章／1章／Chapter 1／チャプター1／1.）。分けられなければ null */
+const HEAD_LABEL = new RegExp(`^\\s*(第[${KNUM}]+[章部話編]|[0-9０-９]+章|(?:chapter|part)\\s*[0-9０-９ivxlc]+|チャプター\\s*[${KNUM}]+|[0-9０-９]{1,3})(?:\\s*[.．:：)）]\\s*|[\\s　]+)(\\S.*)$`, "i");
+/* 「第1章」だけの見出しのすぐ後に題名の見出しが続くときは、1つの章扉にまとめる */
+const LABEL_ONLY = new RegExp(`^\\s*(第[${KNUM}]+[章部話編]|[0-9０-９]+章|(?:chapter|part)\\s*[0-9０-９ivxlc]+|チャプター\\s*[${KNUM}]+)\\s*$`, "i");
+function mergeChapterLabels(blocks){
+  const out = []; let merged = 0;
+  for (const b of blocks) {
+    const prev = out.at(-1);
+    if (prev && prev.type === "para" && prev.style === "h1" && b.type === "para" && (b.style === "h1" || b.style === "h2")
+        && LABEL_ONLY.test(prev.runs.map(r => r.text).join("")) && b.runs.some(r => r.text.trim())) {
+      out[out.length - 1] = {...prev, runs: [...prev.runs, {text: "　", bold: true}, ...b.runs], anchors: [...(prev.anchors || []), ...(b.anchors || [])]};
+      merged++; continue;
+    }
+    out.push(b);
+  }
+  return {blocks: out, merged};
+}
+function splitHead(runs){
+  const text = runs.map(r => r.text).join(""), m = text.match(HEAD_LABEL);
+  if (!m) return null;
+  return { label: [{text: m[1].replace(/\s+/g, " ").trim(), bold:true}], title: [{text: m[2].trim(), bold:true}] };
+}
+/* 目次の項目と見出しを結びつける：Wordの飛び先（ブックマーク）→ なければ文字で */
+const tocKey = t => t.normalize("NFKC").replace(/[\s　【】\[\]「」『』()（）:：.．・]/g, "");
+function tocPage(b, map){
+  if (!map) return 0;   // 1回目の組版では仮の番号
+  const h = (b.anchor && map.find(x => x.anchors.includes(b.anchor))) || map.find(x => x.key === tocKey(b.title)) || map.find(x => x.key.startsWith(tocKey(b.title)) || tocKey(b.title).startsWith(x.key) && x.key.length > 3);
+  return h ? h.page : null;
+}
+function layoutVertical(blocks, o, c){
+  const fs = o.size / 72, pitch = fs * o.lead;
+  const side = c.gutter + 0.25, top = 0.75, areaH = c.pageH - 1.5, areaL = side, areaR = c.pageW - side;
+  const per = Math.floor(areaH / fs + 1e-6);
+  const pages = [], heads = []; let pg = null, cx = 0;
+  const headAt = b => heads.push({anchors: b.anchors || [], key: tocKey(b.runs.map(r => r.text).join("")), page: pages.length});
+  const newPage = (blank = false) => { pg = {chars:[], imgs:[], blank}; pages.push(pg); cx = areaR; };
+  const fresh = () => !pg || (!pg.chars.length && !pg.imgs.length);
+  const ensure = w => { if (!pg || cx - w < areaL - 1e-6) newPage(); };
+  const placeCols = (cols, size, yOff, colPitch) => {
+    for (const col of cols) {
+      ensure(size);
+      col.forEach((tk, i) => pg.chars.push({...tk, x: cx - size/2, y: top + yOff + i * size, fs: size}));
+      cx -= colPitch;
+    }
+  };
+  for (const b of blocks) {
+    if (b.type === "break") { if (!fresh()) newPage(); continue; }
+    if (b.type === "img") {
+      const s = Math.min(1, areaH / b.hIn, (areaR - areaL) / b.wIn), w = b.wIn * s, h = b.hIn * s;
+      ensure(w);
+      pg.imgs.push({blob: b.blob, x: cx - w, y: top + (areaH - h) / 2, w, h});
+      cx -= w + (pitch - fs);
+      continue;
+    }
+    const text = b.type === "toc" ? b.title : b.runs.map(r => r.text).join("");
+    if (b.style === "h1") {
+      if (!pg || !fresh()) newPage();
+      if (o.odd && pages.length % 2 === 0) { pg.blank = true; newPage(); }  // 章は奇数ページから
+      headAt(b);
+      const hs = fs * 1.6;  // 章の見出し：大きめに置き、本文との間を2行あける
+      const y0 = o.indent ? fs : 0;  // 見出しの始まりは本文の段落の始まりと同じ高さ
+      cx -= pitch * 0.5;
+      const sp = splitHead(b.runs);
+      if (sp) { // 「第1章」「Chapter 1」などの番号は1行目に小さめ、題名は次の行から大きく
+        const ls = fs * 1.15;
+        placeCols(breakColumns(blockTokens(sp.label, o, false), Math.floor((areaH - y0) / ls)), ls, y0, ls * 2.2);
+        placeCols(breakColumns(blockTokens(sp.title, o, false), Math.floor((areaH - y0) / hs)), hs, y0, hs * 1.8);
+      } else placeCols(breakColumns(blockTokens(headRuns(b.runs), o, false), Math.floor((areaH - y0) / hs)), hs, y0, hs * 1.8);
+      cx -= pitch * 2;
+      continue;
+    }
+    if (b.style === "h2") {
+      if (o.h2Break) { if (!pg || !fresh()) newPage(); }                     // 節も新しいページから
+      else if (pg && cx < areaR - 1e-6) cx -= pitch;                        // 改ページしないときは1行あける
+      const hs = fs * 1.2;
+      ensure(hs); headAt(b);
+      const y0 = o.indent ? fs : 0;
+      placeCols(breakColumns(blockTokens(headRuns(b.runs), o, false), Math.floor((areaH - y0) / hs)), hs, y0, hs * 1.6);
+      cx -= pitch * 0.5;
+      continue;
+    }
+    if (!text.trim()) { ensure(fs); cx -= pitch; continue; }               // 空行
+    if (b.type === "toc") { // 目次：題名 … ページ番号（番号は行の下端にそろえる）
+      const ind = Math.min(4, (b.level || 1) - 1), room = per - ind;
+      const cols = breakColumns(blockTokens([{text: b.title, bold:false}], o, false), room - 3);
+      const pn = tocPage(b, o.tocMap), num = pn == null ? [] : pn < 100 ? [{s: String(pn), tcy: true}] : [...String(pn)].map(d => ({s: String.fromCharCode(d.charCodeAt(0) + 0xFEE0)}));
+      const last = cols.at(-1), lead = room - last.length - num.length;
+      cols[cols.length - 1] = [...last, ...Array.from({length: Math.max(1, lead)}, () => ({s: "…"})), ...num];
+      placeCols(cols, fs, ind * fs, pitch);
+      continue;
+    }
+    placeCols(breakColumns(blockTokens(b.runs, o, o.indent), per), fs, 0, pitch);
+  }
+  if (!pages.length) newPage();
+  return {pages, per, fs, heads};
+}
+
+/* 1ページを600dpiで描き、文字を1ビットの型（ImageMask）にする */
+async function deflateBytes(u8){
+  const s = new Blob([u8]).stream().pipeThrough(new CompressionStream("deflate"));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function imageToJpeg(blob, wIn, hIn){
+  const bmp = await createImageBitmap(blob);
+  const scale = Math.min(1, (wIn * 300) / bmp.width, (hIn * 300) / bmp.height);
+  const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(bmp.width * scale)); cv.height = Math.max(1, Math.round(bmp.height * scale));
+  const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(bmp, 0, 0, cv.width, cv.height);
+  const jb = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.9));
+  return {data: new Uint8Array(await jb.arrayBuffer()), pw: cv.width, ph: cv.height};
+}
+function drawTcy(x, s, cx, cy, fs){
+  const w = x.measureText(s).width, k = Math.min(1, fs * 0.95 / w);
+  x.save(); x.translate(cx, cy); x.scale(k, 1); x.fillText(s, 0, 0); x.restore();
+}
+async function renderPdfPages(lay, o, c, onProgress){
+  const DPI = 600, P = v => v * DPI, W = Math.round(c.pageW * DPI), H = Math.round(c.pageH * DPI);
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d", {willReadFrequently: true});
+  const fam = VFONTS[o.font], out = [], rowBytes = Math.ceil(W / 8);
+  for (let i = 0; i < lay.pages.length; i++) {
+    const pg = lay.pages[i];
+    x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.fillStyle = "#000";
+    x.textAlign = "center"; x.textBaseline = "middle";
+    for (const ch of pg.chars) {
+      const f = P(ch.fs);
+      x.font = `${ch.bold ? 700 : 400} ${f}px ${fam}`;
+      if (ch.tcy) drawTcy(x, ch.s, P(ch.x), P(ch.y) + f/2, f);
+      else if (ch.s !== "　" && ch.s !== " ") drawVChar(x, ch.s, P(ch.x), P(ch.y) + f/2, f);
+    }
+    if (!pg.blank) { x.font = `400 ${P(8/72)}px ${fam}`; x.fillText(String(i + 1), W / 2, H - P(0.45)); }   // ノンブル
+    const px = x.getImageData(0, 0, W, H).data, bits = new Uint8Array(rowBytes * H);
+    for (let y = 0; y < H; y++) {
+      const ro = y * rowBytes, po = y * W * 4;
+      for (let xx = 0; xx < W; xx++) if (px[po + xx*4] < 128) bits[ro + (xx >> 3)] |= 0x80 >> (xx & 7);
+    }
+    const imgs = [];
+    for (const im of pg.imgs) imgs.push({...(await imageToJpeg(im.blob, im.w, im.h)), x: im.x, y: im.y, w: im.w, h: im.h});
+    out.push({mask: {w: W, h: H, data: await deflateBytes(bits)}, imgs});
+    onProgress(i + 1, lay.pages.length);
+    await new Promise(r => setTimeout(r));
+  }
+  return out;
+}
+function buildPdf(pages, wIn, hIn){
+  const enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const push = d => { const b = typeof d === "string" ? enc.encode(d) : d; parts.push(b); len += b.length; };
+  const Wp = +(wIn * 72).toFixed(3), Hp = +(hIn * 72).toFixed(3);
+  let next = 3;
+  const plan = pages.map(p => ({page: next++, content: next++, mask: next++, imgs: p.imgs.map(() => next++)}));
+  push("%PDF-1.5\n%âãÏÓ\n");
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n${body}\nendobj\n`); };
+  const stream = (n, dict, data) => { offs[n] = len; push(`${n} 0 obj\n<< ${dict} /Length ${data.length} >>\nstream\n`); push(data); push("\nendstream\nendobj\n"); };
+  obj(1, "<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /Direction /R2L >> >>");
+  obj(2, `<< /Type /Pages /Kids [${plan.map(p => p.page + " 0 R").join(" ")}] /Count ${pages.length} >>`);
+  pages.forEach((p, i) => {
+    const pl = plan[i], f = v => (+v).toFixed(3);
+    let cs = "";
+    p.imgs.forEach((im, k) => { cs += `q ${f(im.w*72)} 0 0 ${f(im.h*72)} ${f(im.x*72)} ${f(Hp - (im.y + im.h)*72)} cm /I${k} Do Q\n`; });
+    cs += `q 0 g ${Wp} 0 0 ${Hp} 0 0 cm /M Do Q\n`;
+    const xo = `/M ${pl.mask} 0 R ` + p.imgs.map((_, k) => `/I${k} ${pl.imgs[k]} 0 R`).join(" ");
+    obj(pl.page, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${Wp} ${Hp}] /Resources << /XObject << ${xo} >> >> /Contents ${pl.content} 0 R >>`);
+    stream(pl.content, "", enc.encode(cs));
+    stream(pl.mask, `/Type /XObject /Subtype /Image /Width ${p.mask.w} /Height ${p.mask.h} /ImageMask true /BitsPerComponent 1 /Decode [1 0] /Filter /FlateDecode`, p.mask.data);
+    p.imgs.forEach((im, k) => stream(pl.imgs[k], `/Type /XObject /Subtype /Image /Width ${im.pw} /Height ${im.ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, im.data));
+  });
+  const xref = len;
+  let xr = `xref\n0 ${next}\n0000000000 65535 f \n`;
+  for (let i = 1; i < next; i++) xr += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+  push(xr + `trailer\n<< /Size ${next} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, {type: "application/pdf"});
+}
+
+async function makeVerticalPdf(){
+  const f = conv.file, btn = $("#btnPdf"), st = $("#convStatus"), prog = $("#convProg"), bar = prog.querySelector("i");
+  if (!f) return;
+  if (!window.JSZip || !window.CompressionStream) { st.textContent = "この機能には新しめのブラウザ（Chrome・Edge・Safari 16.4以降）とインターネット接続が必要です。"; return; }
+  btn.disabled = true; $("#btnConv").disabled = true;
+  const o = { num: $("#cvNum").value, full: $("#cvFull").checked, marks: $("#cvMarks").checked, size: +$("#cvSize").value, lead: +$("#cvLead").value, breaks: $("#cvBreaks").value, font: $("#cvFont").value, indent: $("#cvIndent").checked, odd: $("#cvOdd").checked, h2Break: $("#cvH2Break").checked, stats: {tcy:0, full:0} };
+  const items = [];
+  try {
+    st.textContent = "原稿を読み込んでいます…";
+    if (state.dir !== "rtl") { state.dir = "rtl"; syncInputs(); update(); renderChecklist(); items.push(["info", "綴じ方を「縦書き（右綴じ）」に切り替えました。KDPでは読む方向「右から左」を選んでください。"]); }
+    const loaded = await loadBlocks(f, items);
+    const bi = loaded.map(b => ({text: b.type === "para" ? b.runs.map(r => r.text).join("") : "", fixed: b.type !== "para" || b.style !== "p"}));
+    const plan = planBreaks(bi, o.breaks), blocks = [];
+    loaded.forEach((b, i) => {
+      if (plan.act[i] === "drop") return;
+      if (plan.act[i] !== "join") { blocks.push(b.type === "para" ? {...b, runs: [...b.runs]} : b); return; }
+      const t = blocks.at(-1), gap = joinGap(t.runs.map(r => r.text).join(""), b.runs.map(r => r.text).join("").trimStart());
+      t.runs.push(...b.runs.map((r, k) => k ? r : {...r, text: gap + r.text.trimStart()}));
+    });
+    const bn = breaksNote(o.breaks, plan.st); if (bn) items.push(bn);
+    const mc = mergeChapterLabels(blocks); blocks.length = 0; blocks.push(...mc.blocks);
+    if (mc.merged) items.push(["ok", `「第1章」などの番号だけの見出し ${mc.merged} か所を、すぐ後の題名と合わせて1つの章扉にしました。`]);
+    try { await Promise.all([400, 700].map(w => document.fonts.load(`${w} 40px ${VFONTS[o.font].split(",").at(-2)}`, "あ亜"))); } catch (e) {}
+    // ノドの幅はページ数で変わるので、ページ数が落ち着くまで組み直す
+    let lay;
+    o.tocMap = null;
+    const hasToc = blocks.some(b => b.type === "toc");
+    for (let k = 0; k < 6; k++) {
+      o.stats = {tcy:0, full:0};
+      lay = layoutVertical(blocks, o, calc());
+      const n = lay.pages.length, tocSame = !hasToc || JSON.stringify(o.tocMap) === JSON.stringify(lay.heads);
+      o.tocMap = lay.heads;
+      if (gutterFor(n) === gutterFor(state.pages) && state.pages === n && tocSame) break;
+      state.pages = n; syncInputs(); update();
+    }
+    if (hasToc) {
+      const tocs = blocks.filter(b => b.type === "toc"), miss = tocs.filter(b => tocPage(b, lay.heads) == null);
+      items.push(miss.length ? ["warn", `目次の ${miss.length} 項目で、ページ番号を付けられませんでした：${miss.slice(0, 3).map(b => "「" + esc(b.title) + "」").join("")}`, "本文の見出しと目次の文字が違う可能性があります。目次の文字を見出しと同じにしてください。"]
+        : ["ok", `目次（${tocs.length} 項目）のページ番号を、縦書きにしたあとのページに合わせて振り直しました。`]);
+    }
+    const c = calc();
+    prog.hidden = false; bar.style.width = "0%";
+    const pages = await renderPdfPages(lay, o, c, (i, n) => { bar.style.width = (i / n * 100) + "%"; st.textContent = `PDFを作っています… ${i} / ${n} ページ`; });
+    const pdf = buildPdf(pages, c.pageW, c.pageH);
+    const name = f.name.replace(/\.[^.]+$/, "") + "_縦書き本文.pdf";
+    download(pdf, name);
+    conv.lastPdf = new File([pdf], name, {type: "application/pdf"});
+    const nImg = lay.pages.reduce((s, p) => s + p.imgs.length, 0), nBlank = lay.pages.filter(p => p.blank).length;
+    items.push(["ok", `「${esc(name)}」を作成しました（${lay.pages.length} ページ、${(pdf.size/1024/1024).toFixed(1)} MB）。`, `判型 ${c.w} × ${c.h} in、文字 ${o.size} pt、1行 ${lay.per} 字、行間「${$("#cvLead").selectedOptions[0].text.replace(/（.*/, "")}」。ノドの余白は ${lay.pages.length} ページ用の ${mm(c.gutter + 0.25)} mm です。`]);
+    if (lay.pages.length < MIN_PAGES) items.push(["ng", `${lay.pages.length} ページしかありません。KDPのペーパーバックは最低 ${MIN_PAGES} ページ必要です。`, "原稿を増やすか、文字を大きく（11〜12pt）すると、ページ数が増えます。"]);
+    const nH1 = blocks.filter(b => b.style === "h1").length, nH2 = blocks.filter(b => b.style === "h2").length;
+    items.push(["ok", `章（見出し1）${nH1} か所は${o.odd ? `奇数ページから始めています（白紙ページ ${nBlank} 枚）` : "新しいページから始めています"}。節（見出し2・3）${nH2} か所は${o.h2Break ? "新しいページから" : "1行あけて続けて"}組みました。ページ番号は下中央です。`]);
+    if (nImg) items.push(["info", `画像を ${nImg} 枚配置しました（縦書きの流れの中に、ページの高さに収まる大きさで置いています）。`]);
+    items.push(["info", "文字は600dpiの高精細な画像としてPDFに入れています。", "フォントの埋め込みエラーが起きない方式です。KDPのプレビューアーで文字の欠けや配置を必ず確認してください。"]);
+    const b2 = `<div class="btns" style="margin-top:6px"><button class="btn" id="btnCheckMade">このPDFを手順2でチェックする</button></div>`;
+    $("#convResults").innerHTML = items.map(i => resItem(...i)).join("") + b2;
+    $("#btnCheckMade").onclick = () => { go(2); checkInterior(conv.lastPdf); };
+    st.textContent = "";
+  } catch (e) {
+    console.error(e);
+    items.push(["ng", "PDFを作れませんでした。", "ファイルが壊れていないか確認し、Wordなら「名前を付けて保存」で .docx に、テキストなら UTF-8 で保存し直してからお試しください。"]);
+    $("#convResults").innerHTML = items.map(i => resItem(...i)).join("");
+    st.textContent = "";
+  }
+  prog.hidden = true; btn.disabled = false; $("#btnConv").disabled = false;
+}
+$("#btnPdf").addEventListener("click", makeVerticalPdf);
+
+/* ---------- STEP 4: チェックリスト ---------- */
+const CHECKS = [
+  ["本文PDFのチェック（手順2）で「要修正」がゼロ", "ページ数を変えたら、もう一度チェックする"],
+  ["章が右ページ（奇数ページ）から始まっている", "見開きで右側。Wordの「奇数ページから開始」の区切りで調整"],
+  ["目次のページ番号が、完成したPDFのページ番号と合っている", "Kindle版のリンク目次をそのまま使うと番号が入っていないので注意"],
+  ["本文の写真・図は300dpi以上で、拡大して見てもぼやけていない", "スクリーンショットの貼り付けは粗くなりがち"],
+  ["奥付（書名・著者名・発行日・発行者）を最後のページに入れた", "必須ではないが、紙の本では入れるのが一般的"],
+  ["Kindle版にしかない文言（「タップして」「リンクはこちら」など）を直した", "紙の本ではリンクを押せない。URLはそのまま書く"],
+  ["表紙の背表紙の幅が、最終ページ数で計算した値になっている", "上部の「背表紙の幅」と一致しているか"],
+  ["80ページ未満なら、背表紙に文字を入れていない", "入れると差し戻される"],
+  ["表紙の文字・顔が、ガイドの緑の線の内側にある", "裁断で数ミリずれることがあるため"],
+  ["裏表紙の右下（バーコード位置）に大事なものを置いていない", "Amazonが白い四角とバーコードを印刷する"],
+  ["KDPのアップロード後、「プレビューアー」で全ページを確認した", "警告が出たページは必ず確認。問題なければ「承認」"],
+  ["Kindle版と書名・著者名の表記が完全に同じ", "同じ本として紐付けるため。スペースの有無も合わせる"]
+];
+const CHECKS_RTL = [
+  ["KDPの「読む方向」で「右から左」を選んだ", "本文・表紙の並びと設定が合わないと差し戻される"],
+  ["表紙PDFは、表表紙が左・裏表紙が右の並びになっている", "横書きの本とは左右が逆。バーコードは裏表紙の左下に入る"],
+  ["本文PDFの1ページ目が、KDPのプレビューアーで左側に表示される", "右綴じの本は1ページ目が左ページ"],
+  ["Wordの印刷の向きが「縦」になっている（PDFのページが縦長）", "縦書きにすると横向きに変わることがある"]
+];
+function renderChecklist(){
+  const done = store.get("checks", {});
+  const list = CHECKS.map((c, i) => [i, ...c]).concat(state.dir === "rtl" ? CHECKS_RTL.map((c, i) => ["r" + i, ...c]) : []);
+  $("#checklist").innerHTML = list.map(([k, a, b]) => `<li><label><input type="checkbox" data-i="${k}" ${done[k] ? "checked" : ""}><span>${a}<small>${b}</small></span></label></li>`).join("");
+  const n = list.filter(([k]) => done[k]).length;
+  $("#clCount").textContent = n === list.length ? "すべて確認できました。KDPで出版の手続きに進んでください。" : `${n} / ${list.length} 項目を確認済み`;
+}
+$("#checklist").addEventListener("change", e => {
+  const done = store.get("checks", {}); done[e.target.dataset.i] = e.target.checked; store.set("checks", done); renderChecklist();
+});
+
+/* ---------- 起動 ---------- */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+syncInputs(); update(); renderChecklist(); setMode("design");
+go(store.get("step", 1));
+if (document.fonts) document.fonts.ready.then(() => { maker.sample = null; scheduleMaker(); });
+</script>
+</body>
+</html>
